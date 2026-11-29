@@ -440,9 +440,14 @@ begin
 
   elapsed := extract(epoch from (now() - run.started_at));
 
+  -- Забег короче 2 секунд по часам сервера проверить нельзя: отдельная причина «short»,
+  -- чтобы приложение показало нейтральное сообщение, а не «слишком быстро».
+  if elapsed < 2 then
+    return jsonb_build_object('accepted', false, 'reason', 'short');
+  end if;
+
   if p_dist_score is null or p_bonus_score is null or p_coins is null
      or p_dist_score < 0 or p_bonus_score < 0 or p_coins < 0
-     or elapsed < 2
      -- путь: не быстрее максимальной скорости игры (≈16 очков в секунду) + запас на задержку сети
      or p_dist_score > (elapsed + 3) * 17
      -- бонусы: не чаще 4 штук в секунду, каждый стоит не больше 20 очков
