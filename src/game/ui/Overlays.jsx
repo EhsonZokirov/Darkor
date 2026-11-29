@@ -57,6 +57,8 @@ export function GameOver({ result, best, newBest, sync, loggedIn, online, onAgai
           {sync.status === "ok" && (sync.rank ? t("Результат в рейтинге. Ваше место: {n}", { n: sync.rank }) : t("Результат отправлен в рейтинг"))}
           {sync.status === "low" && t("Результат сохранён, но не выше вашего прошлого рекорда в рейтинге")}
           {sync.status === "rejected" && t("Результат не принят сервером как слишком быстрый")}
+          {sync.status === "short" && t("Забег слишком короткий для рейтинга. Рекорд сохранён в этом браузере")}
+          {sync.status === "unverified" && t("Забег не удалось подтвердить на сервере. Рекорд сохранён в этом браузере")}
           {sync.status === "error" && t("Не получилось отправить результат: проверьте интернет")}
           {sync.status === "local" && online && !loggedIn && (
             <>

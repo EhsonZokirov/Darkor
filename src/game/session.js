@@ -15,6 +15,7 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
   let last = 0;
   let stopAt = 0;
   let destroyed = false;
+  let overTimer = 0; // задержка между столкновением и показом Game Over
   let introJump = 0;
   let hidden = true; // на экране выбора персонаж показан в карточке, а не на сцене
 
@@ -45,7 +46,12 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
       if (engine.state.over) {
         mode = "over";
         stopAt = now + 1.4;
-        setTimeout(() => !destroyed && onOver?.(engine.summary()), 650);
+        const finishedEngine = engine;
+        clearTimeout(overTimer);
+        overTimer = setTimeout(() => {
+          // игрока могли успеть увести в меню или начать новую игру
+          if (!destroyed && mode === "over" && engine === finishedEngine) onOver?.(engine.summary());
+        }, 650);
       }
     } else if (mode === "intro") {
       intro.dist += intro.speed * dt;
@@ -131,6 +137,7 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
       ensureLoop();
     },
     start() {
+      clearTimeout(overTimer);
       engine = createEngine({ width: renderer.resize(), seed: Date.now() });
       mode = "play";
       paused = false;
@@ -141,6 +148,7 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
       ensureLoop();
     },
     toIntro() {
+      clearTimeout(overTimer);
       mode = "intro";
       paused = false;
       intro.dist = 0;
@@ -162,6 +170,7 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
     jump,
     destroy() {
       destroyed = true;
+      clearTimeout(overTimer);
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
       ro?.disconnect();
