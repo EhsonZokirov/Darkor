@@ -35,6 +35,7 @@ function Footer() {
           <h3>{t("Навигация")}</h3>
           <Link to="/">{t("Главная")}</Link>
           <Link to="/bloggers">{t("Блогеры")}</Link>
+          <Link to="/videographers">{t("Видеографы")}</Link>
           <Link to="/smm">SMM</Link>
           <Link to="/contacts">{t("Контакты")}</Link>
         </div>

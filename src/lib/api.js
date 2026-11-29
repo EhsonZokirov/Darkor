@@ -174,12 +174,13 @@ export async function adminCountNew() {
       .eq(column, value);
     return error ? 0 : n || 0;
   };
-  const [ads, messages, bloggers] = await Promise.all([
+  const [ads, messages, bloggers, videographers] = await Promise.all([
     count("ad_requests", "is_read", false),
     count("messages", "is_read", false),
     count("bloggers", "status", "pending"),
+    count("videographers", "status", "pending"),
   ]);
-  return { ads, messages, bloggers, total: ads + messages + bloggers };
+  return { ads, messages, bloggers, videographers, total: ads + messages + bloggers + videographers };
 }
 
 export async function adminDeleteRow(table, id) {
@@ -264,4 +265,115 @@ export async function adminSaveBanner(id, fields) {
 
 export async function adminDeleteBanner(id) {
   check(await supabase.from("ad_banners").delete().eq("id", id));
+}
+
+// ---------- Видеографы ----------
+
+function toVideographer(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    city: row.city,
+    specialty: row.specialty,
+    description: row.description,
+    image: row.image_url || PLACEHOLDER_IMAGE,
+    gallery: row.gallery || [],
+  };
+}
+
+function withContact(row) {
+  const contacts = row.videographer_contacts;
+  const contact = Array.isArray(contacts) ? contacts[0]?.contact : contacts?.contact;
+  return { ...row, contact: contact || "" };
+}
+
+export async function fetchApprovedVideographers() {
+  const rows = check(
+    await supabase
+      .from("videographers")
+      .select("*")
+      .eq("status", "approved")
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+  );
+  return rows.map(toVideographer);
+}
+
+export async function fetchVideographer(id) {
+  const row = check(await supabase.from("videographers").select("*").eq("id", id).maybeSingle());
+  return row && row.status === "approved" ? toVideographer(row) : null;
+}
+
+// Своя анкета видеографа (как в базе) вместе с личным контактом.
+export async function fetchMyVideographer(userId) {
+  const row = check(
+    await supabase
+      .from("videographers")
+      .select("*, videographer_contacts(contact)")
+      .eq("user_id", userId)
+      .maybeSingle()
+  );
+  return row ? withContact(row) : null;
+}
+
+// Создаёт анкету или обновляет существующую. Статус всегда выставляет база.
+export async function saveMyVideographer(userId, existingId, fields, contact) {
+  let id = existingId;
+
+  if (existingId) {
+    check(await supabase.from("videographers").update(fields).eq("id", existingId));
+  } else {
+    const row = check(
+      await supabase
+        .from("videographers")
+        .insert({ ...fields, user_id: userId })
+        .select("id")
+        .single()
+    );
+    id = row.id;
+  }
+
+  check(await supabase.from("videographer_contacts").upsert({ videographer_id: id, contact }));
+  return id;
+}
+
+export async function adminListVideographers() {
+  const rows = check(
+    await supabase
+      .from("videographers")
+      .select("*, videographer_contacts(contact)")
+      .order("created_at", { ascending: false })
+  );
+  return rows.map(withContact);
+}
+
+export async function adminSetVideographerStatus(id, status) {
+  check(await supabase.from("videographers").update({ status }).eq("id", id));
+}
+
+export async function adminDeleteVideographer(id) {
+  check(await supabase.from("videographers").delete().eq("id", id));
+}
+
+// Админ добавляет видеографа сам (id пустой) или правит существующего. Новый сразу «одобрен».
+export async function adminSaveVideographer(id, fields, contact) {
+  let savedId = id;
+  if (id) {
+    check(await supabase.from("videographers").update(fields).eq("id", id));
+  } else {
+    const row = check(
+      await supabase
+        .from("videographers")
+        .insert({ ...fields, status: "approved" })
+        .select("id")
+        .single()
+    );
+    savedId = row.id;
+  }
+
+  if (contact) {
+    check(await supabase.from("videographer_contacts").upsert({ videographer_id: savedId, contact }));
+  } else if (id) {
+    check(await supabase.from("videographer_contacts").delete().eq("videographer_id", id));
+  }
 }
