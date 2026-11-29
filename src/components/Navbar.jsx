@@ -10,6 +10,7 @@ import { useAdminBadge } from "../hooks/useAdminBadge";
 
 const LINKS = [
   { to: "/bloggers", label: "Блогеры" },
+  { to: "/videographers", label: "Видеографы" },
   { to: "/smm", label: "SMM" },
   { to: "/contacts", label: "Контакты" },
 ];

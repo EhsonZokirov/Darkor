@@ -5,6 +5,7 @@ import BloggerEditor from "../components/BloggerEditor";
 import { useAuth } from "../context/auth";
 import SmmEditor from "../components/SmmEditor";
 import AdsManager from "../components/AdsManager";
+import VideographersAdmin from "../components/VideographersAdmin";
 import { BACKEND_ENABLED } from "../lib/supabase";
 import {
   adminDeleteBlogger,
@@ -230,6 +231,7 @@ function Admin() {
     { value: "bloggers", label: "Блогеры", count: pendingCount },
     { value: "ads", label: "Заявки на рекламу", count: readSupported ? newAds.length : data.ads.length },
     { value: "messages", label: "Сообщения", count: readSupported ? newMessages.length : data.messages.length },
+    { value: "videographers", label: "Видеографы", count: 0 },
     { value: "smm", label: "SMM-специалисты", count: 0 },
     { value: "banners", label: "Баннеры", count: 0 },
   ];
@@ -449,6 +451,8 @@ function Admin() {
           </div>
         </>
       )}
+
+      {data.loaded && tab === "videographers" && <VideographersAdmin adminId={user.id} />}
 
       {data.loaded && tab === "banners" && <AdsManager adminId={user.id} />}
 

@@ -9,6 +9,9 @@ import LanguageProvider from "./i18n/LanguageProvider";
 import Home from "./pages/Home";
 import BloggersPage from "./pages/BloggersPage";
 import BloggerProfile from "./pages/BloggerProfile";
+import Videographers from "./pages/Videographers";
+import VideographerProfile from "./pages/VideographerProfile";
+import AddVideographer from "./pages/AddVideographer";
 import SMM from "./pages/Smm";
 import AddBlogger from "./pages/AddBlogger";
 import Contacts from "./pages/Contacts";
@@ -33,6 +36,9 @@ function App() {
             <Route path="/" element={<Home />} />
             <Route path="/bloggers" element={<BloggersPage />} />
             <Route path="/blogger/:id" element={<BloggerProfile />} />
+            <Route path="/videographers" element={<Videographers />} />
+            <Route path="/videographer/:id" element={<VideographerProfile />} />
+            <Route path="/add-videographer" element={<AddVideographer />} />
             <Route path="/smm" element={<SMM />} />
             <Route path="/add-blogger" element={<AddBlogger />} />
             <Route path="/cabinet" element={<AddBlogger />} />
