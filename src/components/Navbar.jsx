@@ -12,7 +12,6 @@ const LINKS = [
   { to: "/bloggers", label: "Блогеры" },
   { to: "/videographers", label: "Видеографы" },
   { to: "/smm", label: "SMM" },
-  { to: "/contacts", label: "Контакты" },
 ];
 
 function Navbar() {
@@ -102,14 +101,6 @@ function Navbar() {
               {user ? t("Кабинет") : t("Войти")}
             </NavLink>
           )}
-
-          <Link
-            to="/add-blogger"
-            className="btn btn-primary nav-cta"
-            onClick={closeMenu}
-          >
-            {t("Добавить блогера")}
-          </Link>
 
           <ThemeToggle />
 
