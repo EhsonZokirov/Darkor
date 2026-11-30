@@ -22,7 +22,7 @@ export function useAdminBadge(enabled) {
   useEffect(() => {
     if (!enabled) return undefined;
 
-    refresh();
+    const first = setTimeout(refresh, 0);
     const timer = setInterval(refresh, 45000);
     const onVisible = () => document.visibilityState === "visible" && refresh();
     window.addEventListener("focus", refresh);
@@ -30,6 +30,7 @@ export function useAdminBadge(enabled) {
     document.addEventListener("visibilitychange", onVisible);
 
     return () => {
+      clearTimeout(first);
       clearInterval(timer);
       window.removeEventListener("focus", refresh);
       window.removeEventListener(ADMIN_CHANGED, refresh);
