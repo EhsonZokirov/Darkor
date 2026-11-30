@@ -1,23 +1,24 @@
 import { Link } from "react-router-dom";
 import Hero from "../components/Hero";
 import Marquee from "../components/Marquee";
-import TopBloggers from "../components/TopBloggers";
+import Directions from "../components/Directions";
+import PopularSpecialists from "../components/PopularSpecialists";
 import SponsorBanner from "../components/SponsorBanner";
 import Reveal from "../components/Reveal";
 import { useT } from "../i18n/lang";
 
 const STEPS = [
   {
-    title: "Выберите блогера",
-    text: "Используйте поиск и фильтры по категории и полу, чтобы быстро найти подходящего автора.",
+    title: "Выберите специалиста",
+    text: "Используйте поиск и фильтры, чтобы быстро найти подходящего блогера, видеографа или SMM-специалиста.",
   },
   {
     title: "Изучите профиль",
-    text: "Посмотрите аудиторию, форматы рекламы и стоимость размещения в одном месте.",
+    text: "Посмотрите аудиторию, работы, форматы и стоимость в одном месте.",
   },
   {
     title: "Отправьте заявку",
-    text: "Нажмите «Заказать рекламу» — мы передадим ваше предложение блогеру.",
+    text: "Нажмите «Заказать рекламу» или «Связаться» — мы передадим ваше предложение специалисту.",
   },
 ];
 
@@ -27,7 +28,8 @@ function Home() {
     <>
       <Hero />
       <Marquee />
-      <TopBloggers />
+      <Directions />
+      <PopularSpecialists />
       <SponsorBanner />
 
       <section className="section">
@@ -47,7 +49,7 @@ function Home() {
         <Reveal className="section-header">
           <div>
             <span className="section-label">{t("КАК ЭТО РАБОТАЕТ")}</span>
-            <h2>{t("Три шага до рекламы")}</h2>
+            <h2>{t("Три шага до проекта")}</h2>
           </div>
         </Reveal>
 
@@ -65,12 +67,12 @@ function Home() {
       <section className="section">
         <Reveal className="cta-banner">
           <div>
-            <h2>{t("Вы блогер?")}</h2>
-            <p>{t("Попадите в каталог DARKOR и получайте предложения от брендов.")}</p>
+            <h2>{t("Вы талант?")}</h2>
+            <p>{t("Станьте частью DARKOR: блогеры, видеографы и SMM-специалисты получают предложения от брендов.")}</p>
           </div>
 
-          <Link to="/add-blogger" className="btn btn-light">
-            {t("Добавить себя в каталог")}
+          <Link to="/cabinet" className="btn btn-light">
+            {t("Стать частью DARKOR")}
           </Link>
         </Reveal>
       </section>

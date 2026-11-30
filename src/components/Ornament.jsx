@@ -1,6 +1,6 @@
 // Крупные цветы-орнаменты, медленно вращающиеся по краям экрана.
 // Только декор: не мешает кликам и скрыт от скринридеров.
-function Flower() {
+export function Flower() {
   const petals = Array.from({ length: 12 }, (_, i) => i * 30);
   return (
     <svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor" strokeWidth="1.2">
