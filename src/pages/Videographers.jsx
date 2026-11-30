@@ -50,7 +50,7 @@ function Videographers() {
           )}
         </div>
 
-        <div className="blogger-grid">
+        <div className="blogger-grid vg-grid">
           {filtered.map((item, index) => (
             <Reveal key={item.id} delay={(index % 3) * 100}>
               <VideographerCard videographer={item} onContact={setSelected} />
