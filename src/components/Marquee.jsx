@@ -9,7 +9,7 @@ function Marquee() {
 
   const row = useMemo(() => {
     const categories = [...new Set(bloggers.map((blogger) => t(blogger.category)))];
-    const words = [...categories, "Reels", "TikTok", "Stories", "YouTube", t("Интеграции")];
+    const words = [...categories, "Videographers", "SMM", "Reels", "TikTok", "Stories", "YouTube", t("Интеграции")];
     return [...words, ...words];
   }, [bloggers, t]);
 
