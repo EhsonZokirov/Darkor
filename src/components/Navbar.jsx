@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { FaGamepad } from "react-icons/fa";
+import { FiChevronDown } from "react-icons/fi";
 import Logo from "./Logo";
 import { useAuth } from "../context/auth";
 import { useLang } from "../i18n/lang";
@@ -14,9 +15,71 @@ const LINKS = [
   { to: "/smm", label: "SMM" },
 ];
 
+// Выбор языка: «RU ⌄» с выпадающим списком. Закрывается по клику снаружи и по Escape.
+function LangMenu({ lang, setLang }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const options = [
+    ["ru", "RU", "Русский"],
+    ["tg", "ТҶ", "Тоҷикӣ"],
+  ];
+  const current = options.find(([code]) => code === lang) || options[0];
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event) => {
+      if (ref.current && !ref.current.contains(event.target)) setOpen(false);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className={`lang-menu ${open ? "open" : ""}`} ref={ref}>
+      <button
+        type="button"
+        className="lang-menu-button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={current[2]}
+        onClick={() => setOpen((value) => !value)}
+      >
+        {current[1]}
+        <FiChevronDown aria-hidden="true" />
+      </button>
+
+      {open && (
+        <ul className="lang-menu-list" role="listbox" aria-label={current[2]}>
+          {options.map(([code, label, title]) => (
+            <li key={code} role="option" aria-selected={lang === code}>
+              <button
+                type="button"
+                className={lang === code ? "active" : ""}
+                onClick={() => {
+                  setLang(code);
+                  setOpen(false);
+                }}
+              >
+                <b>{label}</b> {title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function Navbar() {
   const { lang, setLang, t } = useLang();
-  const { user, role } = useAuth();
+  const { user, role, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const adminCount = useAdminBadge(BACKEND_ENABLED && role === "admin");
   const badgeText = adminCount > 99 ? "99+" : String(adminCount);
@@ -62,72 +125,78 @@ function Navbar() {
         </Link>
 
         <nav className="nav-links" id="main-nav" aria-label={t("Основное меню")}>
-          {LINKS.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              onClick={closeMenu}
-              className={({ isActive }) => (isActive ? "active" : "")}
-            >
-              {t(link.label)}
-            </NavLink>
-          ))}
-
-          {BACKEND_ENABLED && role === "admin" && (
-            <NavLink
-              to="/admin"
-              onClick={closeMenu}
-              className={({ isActive }) => (isActive ? "active" : "")}
-            >
-              {t("Админ")}
-              {adminCount > 0 && (
-                <span
-                  className="nav-badge"
-                  title={t("Новых уведомлений: {n}", { n: adminCount })}
-                  aria-label={t("Новых уведомлений: {n}", { n: adminCount })}
-                >
-                  {badgeText}
-                </span>
-              )}
-            </NavLink>
-          )}
-
-          {BACKEND_ENABLED && (
-            <NavLink
-              to={user ? "/cabinet" : "/login"}
-              onClick={closeMenu}
-              className={({ isActive }) => (isActive ? "active" : "")}
-            >
-              {user ? t("Кабинет") : t("Войти")}
-            </NavLink>
-          )}
-
-          <ThemeToggle />
-
-          <NavLink
-            to="/game"
-            onClick={closeMenu}
-            className={({ isActive }) => `nav-game ${isActive ? "active" : ""}`}
-          >
-            <FaGamepad aria-hidden="true" /> Game
-          </NavLink>
-
-          <div className="lang-switch" role="group" aria-label={t("Язык")}>
-            {[
-              ["ru", "РУ"],
-              ["tg", "ТҶ"],
-            ].map(([code, label]) => (
-              <button
-                key={code}
-                type="button"
-                className={lang === code ? "active" : ""}
-                aria-pressed={lang === code}
-                onClick={() => setLang(code)}
-                title={code === "ru" ? "Русский" : "Тоҷикӣ"}
+          <div className="nav-main">
+            {LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                onClick={closeMenu}
+                className={({ isActive }) => (isActive ? "active" : "")}
               >
-                {label}
-              </button>
+                {t(link.label)}
+              </NavLink>
             ))}
+
+            {BACKEND_ENABLED && role === "admin" && (
+              <NavLink
+                to="/admin"
+                onClick={closeMenu}
+                className={({ isActive }) => (isActive ? "active" : "")}
+              >
+                {t("Админ")}
+                {adminCount > 0 && (
+                  <span
+                    className="nav-badge"
+                    title={t("Новых уведомлений: {n}", { n: adminCount })}
+                    aria-label={t("Новых уведомлений: {n}", { n: adminCount })}
+                  >
+                    {badgeText}
+                  </span>
+                )}
+              </NavLink>
+            )}
+
+            {BACKEND_ENABLED && user && (
+              <NavLink
+                to="/cabinet"
+                onClick={closeMenu}
+                className={({ isActive }) => (isActive ? "active" : "")}
+              >
+                {t("Кабинет")}
+              </NavLink>
+            )}
+          </div>
+
+          <div className="nav-actions">
+            <NavLink
+              to="/game"
+              onClick={closeMenu}
+              className={({ isActive }) => `nav-game ${isActive ? "active" : ""}`}
+            >
+              <FaGamepad aria-hidden="true" /> Game
+            </NavLink>
+
+            {BACKEND_ENABLED &&
+              (user ? (
+                <button
+                  type="button"
+                  className="btn btn-ghost nav-auth"
+                  onClick={() => {
+                    closeMenu();
+                    signOut();
+                  }}
+                >
+                  {t("Выйти")}
+                </button>
+              ) : (
+                <Link to="/login" className="btn btn-primary nav-auth" onClick={closeMenu}>
+                  {t("Войти")}
+                </Link>
+              ))}
+
+            <LangMenu lang={lang} setLang={setLang} />
+
+            <ThemeToggle />
           </div>
         </nav>
 
