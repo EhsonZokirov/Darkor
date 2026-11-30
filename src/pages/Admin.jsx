@@ -6,6 +6,7 @@ import { useAuth } from "../context/auth";
 import SmmEditor from "../components/SmmEditor";
 import AdsManager from "../components/AdsManager";
 import VideographersAdmin from "../components/VideographersAdmin";
+import SmmApplicationsAdmin from "../components/SmmApplicationsAdmin";
 import { BACKEND_ENABLED } from "../lib/supabase";
 import {
   adminDeleteBlogger,
@@ -457,6 +458,10 @@ function Admin() {
       {data.loaded && tab === "banners" && <AdsManager adminId={user.id} />}
 
       {data.loaded && tab === "smm" && (
+        <>
+          <h3 className="admin-subtitle">{t("Заявки SMM-специалистов")}</h3>
+          <SmmApplicationsAdmin />
+          <h3 className="admin-subtitle">{t("Карточки, добавленные админом")}</h3>
         <div className="admin-list">
           {smmEditing === "new" ? (
             <article className="admin-item card-surface editing">
@@ -555,6 +560,7 @@ function Admin() {
             )
           )}
         </div>
+        </>
       )}
 
       {data.loaded && tab === "messages" && (

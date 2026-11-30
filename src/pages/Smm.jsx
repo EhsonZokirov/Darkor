@@ -94,8 +94,8 @@ function SMM() {
         {loaded && list.length === 0 && (
           <div className="no-bloggers">
             <h3>{t("Скоро здесь появятся специалисты")}</h3>
-            <p>{t("Вы SMM-специалист из Душанбе? Напишите нам, и мы добавим вашу карточку.")}</p>
-            <Link to="/contacts" className="btn btn-primary">
+            <p>{t("Вы SMM-специалист из Душанбе? Добавьте свою анкету, и после проверки она появится здесь.")}</p>
+            <Link to="/add-smm" className="btn btn-primary">
               {t("Я SMM-специалист")}
             </Link>
           </div>
@@ -110,8 +110,8 @@ function SMM() {
             </div>
 
             <p className="smm-pros-join">
-              {t("Вы SMM-специалист из Душанбе? Напишите нам, и мы добавим вашу карточку.")}{" "}
-              <Link to="/contacts">{t("Я SMM-специалист")}</Link>
+              {t("Вы SMM-специалист из Душанбе? Добавьте свою анкету, и после проверки она появится здесь.")}{" "}
+              <Link to="/add-smm">{t("Я SMM-специалист")}</Link>
             </p>
           </>
         )}

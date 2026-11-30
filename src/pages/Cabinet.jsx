@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { FaBullhorn, FaStar, FaVideo } from "react-icons/fa";
 import { useAuth } from "../context/auth";
 import { BACKEND_ENABLED } from "../lib/supabase";
-import { fetchMyBlogger, fetchMyVideographer } from "../lib/api";
+import { fetchMyBlogger, fetchMySmmApplication, fetchMyVideographer } from "../lib/api";
 import { useT } from "../i18n/lang";
 
 const STATUS_LABEL = {
@@ -23,7 +23,7 @@ function Status({ item }) {
 function Cabinet() {
   const t = useT();
   const { user, role, loading } = useAuth();
-  const [mine, setMine] = useState({ id: null, blogger: null, videographer: null });
+  const [mine, setMine] = useState({ id: null, blogger: null, videographer: null, smm: null });
 
   useEffect(() => {
     if (!BACKEND_ENABLED || !user) return undefined;
@@ -31,7 +31,8 @@ function Cabinet() {
     Promise.all([
       fetchMyBlogger(user.id).catch(() => null),
       fetchMyVideographer(user.id).catch(() => null),
-    ]).then(([blogger, videographer]) => alive && setMine({ id: user.id, blogger, videographer }));
+      fetchMySmmApplication(user.id).catch(() => null),
+    ]).then(([blogger, videographer, smm]) => alive && setMine({ id: user.id, blogger, videographer, smm }));
     return () => {
       alive = false;
     };
@@ -69,6 +70,7 @@ function Cabinet() {
   const ready = mine.id === user.id;
   const blogger = ready ? mine.blogger : null;
   const videographer = ready ? mine.videographer : null;
+  const smm = ready ? mine.smm : null;
 
   return (
     <div className="cabinet-page">
@@ -92,11 +94,12 @@ function Cabinet() {
           <span className="cabinet-go">{videographer ? t("Открыть анкету →") : t("Заполнить анкету →")}</span>
         </Link>
 
-        <Link to="/contacts" className="cabinet-card">
+        <Link to="/add-smm" className="cabinet-card">
           <FaBullhorn aria-hidden="true" />
           <h2>{t("Я SMM-специалист")}</h2>
-          <p>{t("Напишите нам — мы добавим вас в каталог SMM.")}</p>
-          <span className="cabinet-go">{t("Написать нам →")}</span>
+          <p>{t("Анкета SMM-специалиста: услуги, цена, фото.")}</p>
+          <Status item={smm} />
+          <span className="cabinet-go">{smm ? t("Открыть анкету →") : t("Заполнить анкету →")}</span>
         </Link>
       </div>
 

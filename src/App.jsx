@@ -15,6 +15,7 @@ import AddVideographer from "./pages/AddVideographer";
 import SMM from "./pages/Smm";
 import AddBlogger from "./pages/AddBlogger";
 import Cabinet from "./pages/Cabinet";
+import AddSmm from "./pages/AddSmm";
 import Contacts from "./pages/Contacts";
 import Login from "./pages/Login";
 import ResetPassword from "./pages/ResetPassword";
@@ -41,6 +42,7 @@ function App() {
             <Route path="/videographer/:id" element={<VideographerProfile />} />
             <Route path="/add-videographer" element={<AddVideographer />} />
             <Route path="/smm" element={<SMM />} />
+            <Route path="/add-smm" element={<AddSmm />} />
             <Route path="/add-blogger" element={<AddBlogger />} />
             <Route path="/cabinet" element={<Cabinet />} />
             <Route path="/login" element={<Login />} />
