@@ -4360,3 +4360,119 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .lang-menu-list { animation: none; }
 }
+
+/* =========================================================
+   Мобильная версия: карточки по 2 в ряд, профиль по центру, показатели в 3 колонки
+========================================================= */
+
+/* Показатели всегда в 3 колонки (а не 3 ряда) */
+.profile-stats,
+.analytics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 640px) {
+  .blogger-grid,
+  .related .blogger-grid {
+    --cols: 2;
+    --gap: 12px;
+  }
+
+  .smm-grid,
+  .smm-pro-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .smm-card {
+    padding: 18px 14px;
+  }
+
+  .smm-card h3 { font-size: 16px; }
+  .smm-card p { font-size: 13px; }
+  .smm-pro-body { padding: 12px 12px 14px; gap: 8px; }
+  .smm-pro h3 { font-size: 15px; }
+  .smm-pro-specialty { font-size: 12px; }
+  .smm-pro-text { font-size: 12.5px; -webkit-line-clamp: 3; }
+  .smm-pro-tags span { padding: 3px 8px; font-size: 11px; }
+
+  /* Фото и имя в профиле — по центру */
+  .profile-header {
+    align-items: center;
+    text-align: center;
+  }
+
+  .profile-header>img {
+    margin: 0 auto;
+  }
+
+  .profile-name,
+  .profile-tags {
+    justify-content: center;
+  }
+
+  .blogger-info { padding: 10px 10px 12px; }
+  .name-row h3 { font-size: 14px; }
+  .verified { width: 16px; height: 16px; font-size: 9px; }
+  .location { margin: 2px 0 10px; font-size: 12px; }
+  .social-stats { gap: 6px; margin-bottom: 12px; }
+  .social-item { gap: 6px; font-size: 12px; }
+  .social-item strong { font-size: 12px; }
+  .card-bottom { padding-top: 10px; gap: 8px 6px; }
+  .card-bottom strong { font-size: 13px; }
+  .card-bottom span { font-size: 11px; }
+  .details-button { width: 100%; padding: 8px 10px; font-size: 12px; text-align: center; }
+
+  .profile-stats,
+  .analytics {
+    gap: 8px;
+  }
+
+  .profile-stat,
+  .analytics>div {
+    align-items: center;
+    gap: 4px;
+    padding: 14px 6px;
+    text-align: center;
+  }
+
+  .profile-stat span,
+  .analytics span {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .profile-stat strong,
+  .analytics strong {
+    font-size: 16px;
+  }
+}
+
+/* Кабинет: выбор роли */
+.cabinet-page { max-width: 960px; margin: 0 auto; padding: 56px 20px 80px; }
+.cabinet-page > h1 { margin-bottom: 8px; }
+.cabinet-page > p { margin-bottom: 28px; color: var(--muted); }
+.cabinet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cabinet-card {
+  display: flex; flex-direction: column; gap: 10px; padding: 26px 22px;
+  color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); text-decoration: none;
+  animation: fadeUp 0.5s var(--ease) both;
+  transition: transform 0.35s var(--ease), border-color 0.3s, box-shadow 0.35s;
+}
+.cabinet-card:nth-child(2) { animation-delay: 0.08s; }
+.cabinet-card:nth-child(3) { animation-delay: 0.16s; }
+.cabinet-card:hover { transform: translateY(-6px); border-color: rgba(255, 70, 58, 0.45); box-shadow: 0 24px 50px -30px rgba(255, 43, 58, 0.5); }
+.cabinet-card svg { font-size: 26px; color: var(--accent-2); }
+.cabinet-card h2 { font-size: 20px; }
+.cabinet-card p { flex: 1; font-size: 14px; color: var(--muted); }
+.cabinet-status { align-self: flex-start; padding: 4px 10px; font-size: 12px; font-weight: 700; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border-2); }
+.cabinet-status.approved { color: #4ade80; }
+.cabinet-status.pending { color: #fbbf24; }
+.cabinet-status.rejected { color: #f87171; }
+.cabinet-card .cabinet-go { font-weight: 700; color: var(--accent-2); }
+@media (max-width: 760px) {
+  .cabinet-grid { grid-template-columns: 1fr; }
+  .cabinet-page { padding-top: 36px; }
+}
+@media (prefers-reduced-motion: reduce) { .cabinet-card { animation: none; } }

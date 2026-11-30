@@ -1,0 +1,112 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { FaBullhorn, FaStar, FaVideo } from "react-icons/fa";
+import { useAuth } from "../context/auth";
+import { BACKEND_ENABLED } from "../lib/supabase";
+import { fetchMyBlogger, fetchMyVideographer } from "../lib/api";
+import { useT } from "../i18n/lang";
+
+const STATUS_LABEL = {
+  approved: "Опубликована",
+  pending: "На проверке",
+  rejected: "Отклонена",
+};
+
+function Status({ item }) {
+  const t = useT();
+  if (!item) return null;
+  const status = item.status || "pending";
+  return <span className={`cabinet-status ${status}`}>{t(STATUS_LABEL[status] || STATUS_LABEL.pending)}</span>;
+}
+
+// Кабинет: после входа человек сам выбирает, кто он — блогер, видеограф или SMM.
+function Cabinet() {
+  const t = useT();
+  const { user, role, loading } = useAuth();
+  const [mine, setMine] = useState({ id: null, blogger: null, videographer: null });
+
+  useEffect(() => {
+    if (!BACKEND_ENABLED || !user) return undefined;
+    let alive = true;
+    Promise.all([
+      fetchMyBlogger(user.id).catch(() => null),
+      fetchMyVideographer(user.id).catch(() => null),
+    ]).then(([blogger, videographer]) => alive && setMine({ id: user.id, blogger, videographer }));
+    return () => {
+      alive = false;
+    };
+  }, [user]);
+
+  if (!BACKEND_ENABLED) {
+    return (
+      <div className="cabinet-page">
+        <h1>{t("Кабинет")}</h1>
+        <p>{t("Личные кабинеты пока отключены.")}</p>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div className="cabinet-page">
+        <p>{t("Загрузка...")}</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="cabinet-page">
+        <h1>{t("Сначала войдите")}</h1>
+        <p>{t("Чтобы добавить анкету и потом её менять, нужен аккаунт. Это быстро: почта и пароль.")}</p>
+        <Link to="/login?next=/cabinet" className="btn btn-primary">
+          {t("Войти или зарегистрироваться")}
+        </Link>
+      </div>
+    );
+  }
+
+  const ready = mine.id === user.id;
+  const blogger = ready ? mine.blogger : null;
+  const videographer = ready ? mine.videographer : null;
+
+  return (
+    <div className="cabinet-page">
+      <h1>{t("Кабинет")}</h1>
+      <p>{t("Выберите, кем вы хотите быть на DARKOR. Можно заполнить несколько анкет.")}</p>
+
+      <div className="cabinet-grid">
+        <Link to="/add-blogger" className="cabinet-card">
+          <FaStar aria-hidden="true" />
+          <h2>{t("Я блогер")}</h2>
+          <p>{t("Анкета блогера: соцсети, цена за рекламу, фото.")}</p>
+          <Status item={blogger} />
+          <span className="cabinet-go">{blogger ? t("Открыть анкету →") : t("Заполнить анкету →")}</span>
+        </Link>
+
+        <Link to="/add-videographer" className="cabinet-card">
+          <FaVideo aria-hidden="true" />
+          <h2>{t("Я видеограф")}</h2>
+          <p>{t("Анкета видеографа: специализация и портфолио.")}</p>
+          <Status item={videographer} />
+          <span className="cabinet-go">{videographer ? t("Открыть анкету →") : t("Заполнить анкету →")}</span>
+        </Link>
+
+        <Link to="/contacts" className="cabinet-card">
+          <FaBullhorn aria-hidden="true" />
+          <h2>{t("Я SMM-специалист")}</h2>
+          <p>{t("Напишите нам — мы добавим вас в каталог SMM.")}</p>
+          <span className="cabinet-go">{t("Написать нам →")}</span>
+        </Link>
+      </div>
+
+      {role === "admin" && (
+        <p style={{ marginTop: 24 }}>
+          <Link to="/admin">{t("Открыть админку →")}</Link>
+        </p>
+      )}
+    </div>
+  );
+}
+
+export default Cabinet;
