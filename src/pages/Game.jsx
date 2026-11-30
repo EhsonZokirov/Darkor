@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "../game/game.css";
 import { useAuth } from "../context/auth";
 import { CHARACTERS, getCharacter, lookFor } from "../game/characters";
 import { createSession } from "../game/session";
 import { createSound } from "../game/sound";
 import { store } from "../game/storage";
-import { ONLINE, startRun, finishRun, fetchTop } from "../game/leaderboard";
+import { ONLINE, startRun, finishRun, fetchTop, withTimeout } from "../game/leaderboard";
 import { useFaces } from "../game/ui/useFaces";
 import Hud from "../game/ui/Hud";
 import CharacterSelect from "../game/ui/CharacterSelect";
@@ -23,8 +23,12 @@ function Game() {
   const sessionRef = useRef(null);
   const soundRef = useRef(null);
   const timers = useRef([]);
-  const runIdRef = useRef(null);
+  // Серверный забег: { seq, promise (-> uuid | null), done }. Один на игру; promise не блокирует игру.
+  const runRef = useRef(null);
+  const runSeq = useRef(0);
+  const aliveRef = useRef(true);
   const playCharRef = useRef(store.character());
+  const [playChar, setPlayChar] = useState(() => store.character());
   const userRef = useRef(user);
   const hudEls = useRef(null);
   const nameRef = useRef(store.name());
@@ -47,10 +51,12 @@ function Game() {
   const [remoteState, setRemoteState] = useState("idle");
   const [localRuns, setLocalRuns] = useState(() => store.runs());
 
-  userRef.current = user;
-  nameRef.current = name;
+  useEffect(() => {
+    userRef.current = user;
+    nameRef.current = name;
+  }, [user, name]);
 
-  const lookCharId = screen === "select" ? CHARACTERS[focus].id : playCharRef.current;
+  const lookCharId = screen === "select" ? CHARACTERS[focus].id : playChar;
 
   // ---- HUD: обновляем цифры напрямую, без перерисовки React ----
   const onHud = useCallback((state) => {
@@ -93,25 +99,43 @@ function Game() {
     setNewBest(isBest);
     setScreen("over");
 
-    const runId = runIdRef.current;
-    runIdRef.current = null;
-    if (!ONLINE || !userRef.current || !runId) {
+    // Забег закрывается ровно один раз: после первого вызова ссылка обнуляется.
+    const run = runRef.current;
+    runRef.current = null;
+    if (!run || run.done) {
       setSync({ status: "local" });
       return;
     }
-    setSync({ status: "saving" });
+    run.done = true;
+
+    // Статус показываем, только пока экран относится к этому забегу и страница жива.
+    const show = (value) => aliveRef.current && runSeq.current === run.seq && setSync(value);
+
+    show({ status: "saving" });
     try {
-      const res = await finishRun(runId, summary, playerName);
-      if (!res?.accepted) setSync({ status: "rejected" });
-      else if (res.improved === false) setSync({ status: "low", rank: res.rank });
-      else setSync({ status: "ok", rank: res.rank });
+      // Ответ start_game_run мог ещё не прийти (очень быстрый Game Over или медленная сеть): ждём его,
+      // но не вечно — игра и экран результата от этого не зависят.
+      const runId = await withTimeout(run.promise, 8000);
+      if (!runId) {
+        show({ status: "error" });
+        return;
+      }
+      const res = await Promise.race([
+        finishRun(runId, summary, playerName),
+        new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 10000)),
+      ]);
+      if (!res?.accepted) {
+        show({ status: res?.reason === "short" ? "short" : res?.reason === "run" ? "unverified" : "rejected" });
+      } else if (res.improved === false) show({ status: "low", rank: res.rank });
+      else show({ status: "ok", rank: res.rank });
     } catch {
-      setSync({ status: "error" });
+      show({ status: "error" });
     }
   }, []);
 
   // ---- Создаём игровую сессию один раз ----
   useEffect(() => {
+    aliveRef.current = true;
     const sound = createSound({ muted: store.muted() });
     soundRef.current = sound;
     const session = createSession({
@@ -134,6 +158,7 @@ function Game() {
     }
 
     return () => {
+      aliveRef.current = false;
       pending.forEach(clearTimeout);
       if (window.__darkorGame === session) delete window.__darkorGame;
       session.destroy();
@@ -177,6 +202,7 @@ function Game() {
     store.setCharacter(id);
     setChosen(id);
     playCharRef.current = id;
+    setPlayChar(id);
     store.setName(name);
     setOverlay(null);
     setResult(null);
@@ -197,14 +223,15 @@ function Game() {
     timers.current.push(
       setTimeout(() => {
         soundRef.current?.play("go");
-        runIdRef.current = null;
         sessionRef.current?.start();
         setScreen("play");
-        if (ONLINE && userRef.current) {
-          startRun(id)
-            .then((runId) => (runIdRef.current = runId))
-            .catch(() => (runIdRef.current = null));
-        }
+        // Серверный забег открываем в фоне. Каждая игра получает свой номер (seq), поэтому
+        // запоздавший ответ прошлой игры не может подменить забег новой.
+        runRef.current =
+          ONLINE && userRef.current
+            ? { seq: ++runSeq.current, done: false, promise: startRun(id).catch(() => null) }
+            : null;
+        if (!runRef.current) runSeq.current += 1;
       }, 3 * gap + 350)
     );
   };
@@ -213,7 +240,8 @@ function Game() {
     timers.current.forEach(clearTimeout);
     timers.current = [];
     sessionRef.current?.toIntro();
-    runIdRef.current = null;
+    runRef.current = null;
+    runSeq.current += 1;
     setPaused(false);
     setOverlay(null);
     setFocus(Math.max(0, CHARACTERS.findIndex((c) => c.id === playCharRef.current)));
