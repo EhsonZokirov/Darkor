@@ -4,6 +4,23 @@ import { supabase, BACKEND_ENABLED } from "../lib/supabase";
 
 export const ONLINE = BACKEND_ENABLED;
 
+// Ждём ответ не дольше ms. Если сеть повисла, возвращаем null — игру это не блокирует.
+export function withTimeout(promise, ms) {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(null);
+      }
+    );
+  });
+}
+
 export async function startRun(character) {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc("start_game_run", { p_character: character });
