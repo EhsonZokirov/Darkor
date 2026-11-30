@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import HeroMark from "./HeroMark";
 import CountUp from "./CountUp";
 import { useBloggers } from "../hooks/useBloggers";
 import { useVideographers } from "../hooks/useVideographers";
@@ -81,7 +80,6 @@ function Hero() {
           </ul>
         </div>
 
-        <HeroMark />
       </div>
     </section>
   );

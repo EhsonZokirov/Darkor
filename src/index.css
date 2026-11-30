@@ -4527,14 +4527,6 @@ body::before {
 .hero-copy { position: relative; z-index: 2; }
 .hero-mark { order: -1; }
 
-@media (min-width: 980px) {
-  .hero { text-align: left; }
-  .hero-inner { max-width: var(--max); flex-direction: row; justify-content: space-between; gap: 40px; }
-  .hero-copy { flex: 1 1 56%; max-width: 640px; }
-  .hero-mark { order: 0; flex: 0 0 min(40%, 440px); }
-  .hero-text { margin-left: 0; }
-  .hero-actions, .hero-stats { justify-content: flex-start; }
-}
 
 /* 3D-знак */
 .hero-mark {
@@ -4683,4 +4675,44 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 
 @media (prefers-reduced-motion: reduce) {
   .hero-mark, .hero-mark-glow, .hero-mark-ring, .hero-mark-stage, .hero-chip, .dir-art-flower, .popular-grid > .popular-item { animation: none !important; }
+}
+
+/* Компактная шапка главной: только текст по центру сразу под навбаром */
+.hero { padding-top: calc(var(--nav-h) + clamp(28px, 5vw, 56px)); padding-bottom: clamp(32px, 5vw, 56px); }
+.hero-inner { gap: 0; max-width: 860px; }
+.hero-copy { max-width: none; }
+
+/* Видеографы: карточки поменьше, кнопки одинаковой ширины */
+.vg-grid { --cols: 5; --gap: 16px; }
+.vg-grid .vg-card .blogger-image-wrapper { aspect-ratio: 4 / 3.2; }
+.vg-grid .vg-card .blogger-info { padding: 14px 14px 16px; }
+.vg-grid .vg-card .name-row h3 { font-size: 16px; }
+.vg-grid .vg-card .location { margin: 2px 0 6px; font-size: 13px; }
+.vg-grid .vg-card .vg-card-text { margin: 0 0 10px; font-size: 13px; -webkit-line-clamp: 2; }
+.vg-grid .vg-card .vg-mini-gallery { margin-bottom: 10px; gap: 4px; }
+.vg-grid .vg-card .vg-mini-gallery img { width: 38px; height: 38px; border-radius: 8px; }
+.vg-grid .vg-card .card-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-top: 12px;
+}
+.vg-grid .vg-card .card-bottom .btn,
+.vg-grid .vg-card .card-bottom .details-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 6px;
+  font-size: 13px;
+  white-space: nowrap;
+  text-align: center;
+}
+@media (max-width: 1200px) { .vg-grid { --cols: 4; } }
+@media (max-width: 1000px) { .vg-grid { --cols: 3; } }
+@media (max-width: 760px) { .vg-grid { --cols: 2; --gap: 12px; } }
+@media (max-width: 640px) {
+  .vg-grid .vg-card .card-bottom { grid-template-columns: 1fr; }
+  .vg-grid .vg-card .vg-mini-gallery { display: none; }
 }
