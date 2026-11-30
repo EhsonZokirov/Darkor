@@ -20,10 +20,7 @@ export function useAdminBadge(enabled) {
   }, []);
 
   useEffect(() => {
-    if (!enabled) {
-      setCount(0);
-      return undefined;
-    }
+    if (!enabled) return undefined;
 
     refresh();
     const timer = setInterval(refresh, 45000);
@@ -40,5 +37,5 @@ export function useAdminBadge(enabled) {
     };
   }, [enabled, refresh, pathname]);
 
-  return count;
+  return enabled ? count : 0;
 }

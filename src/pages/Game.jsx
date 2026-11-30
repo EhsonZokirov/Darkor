@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import "../game/game.css";
 import { useAuth } from "../context/auth";
 import { CHARACTERS, getCharacter, lookFor } from "../game/characters";
@@ -28,6 +28,7 @@ function Game() {
   const runSeq = useRef(0);
   const aliveRef = useRef(true);
   const playCharRef = useRef(store.character());
+  const [playChar, setPlayChar] = useState(() => store.character());
   const userRef = useRef(user);
   const hudEls = useRef(null);
   const nameRef = useRef(store.name());
@@ -50,10 +51,12 @@ function Game() {
   const [remoteState, setRemoteState] = useState("idle");
   const [localRuns, setLocalRuns] = useState(() => store.runs());
 
-  userRef.current = user;
-  nameRef.current = name;
+  useEffect(() => {
+    userRef.current = user;
+    nameRef.current = name;
+  }, [user, name]);
 
-  const lookCharId = screen === "select" ? CHARACTERS[focus].id : playCharRef.current;
+  const lookCharId = screen === "select" ? CHARACTERS[focus].id : playChar;
 
   // ---- HUD: обновляем цифры напрямую, без перерисовки React ----
   const onHud = useCallback((state) => {
@@ -199,6 +202,7 @@ function Game() {
     store.setCharacter(id);
     setChosen(id);
     playCharRef.current = id;
+    setPlayChar(id);
     store.setName(name);
     setOverlay(null);
     setResult(null);
