@@ -174,13 +174,14 @@ export async function adminCountNew() {
       .eq(column, value);
     return error ? 0 : n || 0;
   };
-  const [ads, messages, bloggers, videographers] = await Promise.all([
+  const [ads, messages, bloggers, videographers, smm] = await Promise.all([
     count("ad_requests", "is_read", false),
     count("messages", "is_read", false),
     count("bloggers", "status", "pending"),
     count("videographers", "status", "pending"),
+    count("smm_applications", "status", "pending"),
   ]);
-  return { ads, messages, bloggers, videographers, total: ads + messages + bloggers + videographers };
+  return { ads, messages, bloggers, videographers, smm, total: ads + messages + bloggers + videographers + smm };
 }
 
 export async function adminDeleteRow(table, id) {
@@ -201,7 +202,7 @@ export async function adminUpdateBlogger(id, fields, contact) {
 // ---------- SMM-специалисты ----------
 
 export async function fetchSmmSpecialists() {
-  return check(
+  const own = check(
     await supabase
       .from("smm_specialists")
       .select("*")
@@ -209,6 +210,32 @@ export async function fetchSmmSpecialists() {
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
   );
+
+  // Одобренные заявки показываем в том же списке. Если SQL для заявок ещё не выполнен — просто пропускаем.
+  let applied = [];
+  try {
+    const rows = check(
+      await supabase
+        .from("smm_applications")
+        .select("*")
+        .eq("status", "approved")
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+    );
+    applied = rows.map((row) => ({
+      id: `app-${row.id}`,
+      name: row.name,
+      city: row.city,
+      specialty: row.specialty,
+      services: row.services || [],
+      price: row.price || 0,
+      description: row.description,
+      image_url: row.image_url,
+    }));
+  } catch {
+    applied = [];
+  }
+  return [...own, ...applied];
 }
 
 export async function adminListSmm() {
@@ -376,4 +403,57 @@ export async function adminSaveVideographer(id, fields, contact) {
   } else if (id) {
     check(await supabase.from("videographer_contacts").delete().eq("videographer_id", id));
   }
+}
+
+// ---------- Заявки SMM-специалистов ----------
+
+function withSmmContact(row) {
+  const contacts = row.smm_application_contacts;
+  const contact = Array.isArray(contacts) ? contacts[0]?.contact : contacts?.contact;
+  return { ...row, contact: contact || "" };
+}
+
+// Своя заявка (как в базе) вместе с личным контактом.
+export async function fetchMySmmApplication(userId) {
+  const row = check(
+    await supabase
+      .from("smm_applications")
+      .select("*, smm_application_contacts(contact)")
+      .eq("user_id", userId)
+      .maybeSingle()
+  );
+  return row ? withSmmContact(row) : null;
+}
+
+// Создаёт заявку или обновляет существующую. Статус всегда выставляет база.
+export async function saveMySmmApplication(userId, existingId, fields, contact) {
+  let id = existingId;
+
+  if (existingId) {
+    check(await supabase.from("smm_applications").update(fields).eq("id", existingId));
+  } else {
+    const row = check(
+      await supabase.from("smm_applications").insert({ ...fields, user_id: userId }).select("id").single()
+    );
+    id = row.id;
+  }
+
+  check(await supabase.from("smm_application_contacts").upsert({ application_id: id, contact }));
+}
+
+export async function adminListSmmApplications() {
+  return check(
+    await supabase
+      .from("smm_applications")
+      .select("*, smm_application_contacts(contact)")
+      .order("created_at", { ascending: false })
+  ).map(withSmmContact);
+}
+
+export async function adminSetSmmApplicationStatus(id, status) {
+  check(await supabase.from("smm_applications").update({ status }).eq("id", id));
+}
+
+export async function adminDeleteSmmApplication(id) {
+  check(await supabase.from("smm_applications").delete().eq("id", id));
 }

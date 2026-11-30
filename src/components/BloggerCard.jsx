@@ -41,9 +41,8 @@ function BloggerCard({ blogger }) {
 
         <div className="social-stats">
           {socials.map((item) => (
-            <div className="social-item" key={item.name}>
+            <div className="social-item" key={item.name} title={item.name} aria-label={`${item.name}: ${hasValue(item.value) ? item.value : "—"}`}>
               {item.icon}
-              <span>{item.name}</span>
               <strong>{hasValue(item.value) ? item.value : "—"}</strong>
             </div>
           ))}
