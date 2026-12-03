@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
+import { usePhotoCrop, CROP_RATIO } from "../hooks/usePhotoCrop";
 import { adminSaveSmm, uploadAvatar } from "../lib/api";
 import { useT } from "../i18n/lang";
 import { hasLink } from "../lib/format";
@@ -215,6 +215,12 @@ function SmmEditor({ item, adminId, onCancel, onSaved }) {
       <Field id="sm-photo" label={t("Фото (JPG, PNG или WebP, до 3 МБ)")} error={errors.photo}>
         <div className="photo-upload">
           {photoSrc && <img src={photoSrc} alt={t("Фото специалиста")} />}
+          {photoSrc && (
+            <button type="button" className="btn btn-ghost crop-edit" onClick={() => crop.edit(photoSrc)} disabled={crop.loading}>
+              {t("Изменить кадр")}
+            </button>
+          )}
+          {crop.error && <span className="field-error">{t(crop.error)}</span>}
           <input id="sm-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
         </div>
       </Field>

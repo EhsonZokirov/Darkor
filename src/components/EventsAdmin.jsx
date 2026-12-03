@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
+import { usePhotoCrop, CROP_RATIO } from "../hooks/usePhotoCrop";
 import { FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
 import { adminDeleteEvent, adminListEvents, adminSaveEvent, uploadAvatar } from "../lib/api";
 import { hasLink } from "../lib/format";
@@ -129,6 +129,12 @@ function EventEditor({ item, adminId, onSaved, onCancel }) {
         t("Афиша (JPG, PNG или WebP, до 3 МБ)"),
         <div className="photo-upload">
           {photoSrc && <img src={photoSrc} alt="" />}
+          {photoSrc && (
+            <button type="button" className="btn btn-ghost crop-edit" onClick={() => crop.edit(photoSrc)} disabled={crop.loading}>
+              {t("Изменить кадр")}
+            </button>
+          )}
+          {crop.error && <span className="field-error">{t(crop.error)}</span>}
           <input id="ev-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
         </div>
       )}

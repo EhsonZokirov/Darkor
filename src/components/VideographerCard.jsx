@@ -32,14 +32,6 @@ function VideographerCard({ videographer, onContact }) {
         <p className="location">{[videographer.specialty, videographer.city].filter(Boolean).join(" · ")}</p>
         <p className="vg-card-text">{videographer.description}</p>
 
-        {videographer.gallery.length > 0 && (
-          <div className="vg-mini-gallery" aria-hidden="true">
-            {videographer.gallery.slice(0, 3).map((url) => (
-              <img key={url} src={url} alt="" loading="lazy" />
-            ))}
-          </div>
-        )}
-
         <div className="card-bottom">
           <button type="button" className="btn btn-primary" onClick={() => onContact(videographer)}>
             {t("Связаться")}

@@ -32,14 +32,6 @@ function AiSpecialistCard({ aiSpecialist, onContact }) {
         <p className="location">{[aiSpecialist.specialty, aiSpecialist.city].filter(Boolean).join(" · ")}</p>
         <p className="vg-card-text">{aiSpecialist.description}</p>
 
-        {aiSpecialist.gallery.length > 0 && (
-          <div className="vg-mini-gallery" aria-hidden="true">
-            {aiSpecialist.gallery.slice(0, 3).map((url) => (
-              <img key={url} src={url} alt="" loading="lazy" />
-            ))}
-          </div>
-        )}
-
         <div className="card-bottom">
           <button type="button" className="btn btn-primary" onClick={() => onContact(aiSpecialist)}>
             {t("Связаться")}
