@@ -37,6 +37,9 @@ function Footer() {
           <Link to="/bloggers">{t("Блогеры")}</Link>
           <Link to="/videographers">{t("Видеографы")}</Link>
           <Link to="/smm">SMM</Link>
+          <Link to="/ai">AI</Link>
+          <Link to="/actors">{t("Актёры и модели")}</Link>
+          <Link to="/events">{t("Мероприятия")}</Link>
           <Link to="/contacts">{t("Контакты")}</Link>
         </div>
 

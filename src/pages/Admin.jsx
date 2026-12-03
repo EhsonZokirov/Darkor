@@ -6,6 +6,9 @@ import { useAuth } from "../context/auth";
 import SmmEditor from "../components/SmmEditor";
 import AdsManager from "../components/AdsManager";
 import VideographersAdmin from "../components/VideographersAdmin";
+import AiSpecialistsAdmin from "../components/AiSpecialistsAdmin";
+import ActorsAdmin from "../components/ActorsAdmin";
+import EventsAdmin from "../components/EventsAdmin";
 import SmmApplicationsAdmin from "../components/SmmApplicationsAdmin";
 import { BACKEND_ENABLED } from "../lib/supabase";
 import {
@@ -233,6 +236,9 @@ function Admin() {
     { value: "ads", label: "Заявки на рекламу", count: readSupported ? newAds.length : data.ads.length },
     { value: "messages", label: "Сообщения", count: readSupported ? newMessages.length : data.messages.length },
     { value: "videographers", label: "Видеографы", count: 0 },
+    { value: "ai", label: "AI", count: 0 },
+    { value: "actors", label: "Актёры и модели", count: 0 },
+    { value: "events", label: "Мероприятия", count: 0 },
     { value: "smm", label: "SMM-специалисты", count: 0 },
     { value: "banners", label: "Баннеры", count: 0 },
   ];
@@ -454,6 +460,9 @@ function Admin() {
       )}
 
       {data.loaded && tab === "videographers" && <VideographersAdmin adminId={user.id} />}
+      {data.loaded && tab === "ai" && <AiSpecialistsAdmin adminId={user.id} />}
+      {data.loaded && tab === "actors" && <ActorsAdmin adminId={user.id} />}
+      {data.loaded && tab === "events" && <EventsAdmin adminId={user.id} />}
 
       {data.loaded && tab === "banners" && <AdsManager adminId={user.id} />}
 

@@ -13,6 +13,9 @@ const LINKS = [
   { to: "/bloggers", label: "Блогеры" },
   { to: "/videographers", label: "Видеографы" },
   { to: "/smm", label: "SMM" },
+  { to: "/ai", label: "AI" },
+  { to: "/actors", label: "Актёры" },
+  { to: "/events", label: "Мероприятия" },
 ];
 
 // Выбор языка: «RU ⌄» с выпадающим списком. Закрывается по клику снаружи и по Escape.

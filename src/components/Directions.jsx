@@ -1,10 +1,13 @@
 import { Link } from "react-router-dom";
-import { FaBullhorn, FaCalendarAlt, FaTheaterMasks, FaStar, FaVideo } from "react-icons/fa";
+import { FaBullhorn, FaCalendarAlt, FaMagic, FaTheaterMasks, FaStar, FaVideo } from "react-icons/fa";
 import Reveal from "./Reveal";
 import { Flower } from "./Ornament";
 import { useBloggers } from "../hooks/useBloggers";
 import { useVideographers } from "../hooks/useVideographers";
 import { useSmm } from "../hooks/useSmm";
+import { useAiSpecialists } from "../hooks/useAiSpecialists";
+import { useActors } from "../hooks/useActors";
+import { useEvents } from "../hooks/useEvents";
 import { PLACEHOLDER_IMAGE } from "../lib/format";
 import { useT } from "../i18n/lang";
 
@@ -25,10 +28,16 @@ function Directions() {
   const bloggers = useBloggers();
   const videographers = useVideographers().list;
   const smm = useSmm().list;
+  const aiList = useAiSpecialists().list;
+  const actorList = useActors().list;
+  const eventList = useEvents().list;
 
   const bloggerPhotos = bloggers.slice(0, 3).map((b) => real(b.image)).filter(Boolean);
   const videoPhoto = videographers.map((v) => real(v.image) || real(v.gallery?.[0])).find(Boolean);
   const smmPhoto = smm.map((s) => real(s.image_url)).find(Boolean);
+  const aiPhoto = aiList.map((v) => real(v.image) || real(v.gallery?.[0])).find(Boolean);
+  const actorPhoto = actorList.map((v) => real(v.image) || real(v.gallery?.[0])).find(Boolean);
+  const eventPhoto = eventList.map((v) => real(v.image)).find(Boolean);
 
   const items = [
     {
@@ -62,18 +71,28 @@ function Directions() {
       media: smmPhoto && <img className="dir-photo" src={smmPhoto} alt="" loading="lazy" />,
     },
     {
+      key: "ai",
+      title: "AI",
+      text: "AI-специалисты: нейро-видео, AI-реклама, чат-боты и автоматизация.",
+      to: "/ai",
+      icon: FaMagic,
+      media: aiPhoto && <img className="dir-photo" src={aiPhoto} alt="" loading="lazy" />,
+    },
+    {
       key: "actors",
       title: "ACTORS",
       text: "Актёры и модели для рекламы, клипов, фильмов и съёмок.",
+      to: "/actors",
       icon: FaTheaterMasks,
-      soon: true,
+      media: actorPhoto && <img className="dir-photo" src={actorPhoto} alt="" loading="lazy" />,
     },
     {
       key: "events",
       title: "EVENTS",
       text: "Концерты, фестивали, мероприятия и события Таджикистана.",
+      to: "/events",
       icon: FaCalendarAlt,
-      soon: true,
+      media: eventPhoto && <img className="dir-photo" src={eventPhoto} alt="" loading="lazy" />,
     },
   ];
 
