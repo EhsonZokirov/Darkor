@@ -418,6 +418,12 @@ function AddBloggerForm({ user }) {
                 <Field id="ab-photo" label={t("Фото (JPG, PNG или WebP, до 3 МБ)")} error={errors.photo}>
                   <div className="photo-upload">
                     {photoSrc && <img src={photoSrc} alt={t("Ваше фото")} />}
+                    {photoSrc && (
+                      <button type="button" className="btn btn-ghost crop-edit" onClick={() => crop.edit(photoSrc)} disabled={crop.loading}>
+                        {t("Изменить кадр")}
+                      </button>
+                    )}
+                    {crop.error && <span className="field-error">{t(crop.error)}</span>}
                     <input
                       id="ab-photo"
                       type="file"

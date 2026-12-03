@@ -129,6 +129,12 @@ function EventEditor({ item, adminId, onSaved, onCancel }) {
         t("Афиша (JPG, PNG или WebP, до 3 МБ)"),
         <div className="photo-upload">
           {photoSrc && <img src={photoSrc} alt="" />}
+          {photoSrc && (
+            <button type="button" className="btn btn-ghost crop-edit" onClick={() => crop.edit(photoSrc)} disabled={crop.loading}>
+              {t("Изменить кадр")}
+            </button>
+          )}
+          {crop.error && <span className="field-error">{t(crop.error)}</span>}
           <input id="ev-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} />
         </div>
       )}

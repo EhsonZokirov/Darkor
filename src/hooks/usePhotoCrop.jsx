@@ -12,7 +12,26 @@ export const CROP_RATIO = {
 // Хук: crop.open(file) — открыть кадрирование, crop.node — вставить в разметку формы.
 export function usePhotoCrop(ratio, onDone) {
   const [file, setFile] = useState(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const close = useCallback(() => setFile(null), []);
+
+  // Правка уже сохранённого (или только что выбранного) фото: скачиваем его и открываем в кадрировании.
+  const edit = useCallback(async (src) => {
+    setError("");
+    setLoading(true);
+    try {
+      const res = await fetch(src);
+      if (!res.ok) throw new Error("load");
+      const blob = await res.blob();
+      if (!blob.type.startsWith("image/")) throw new Error("type");
+      setFile(new File([blob], "photo", { type: blob.type }));
+    } catch {
+      setError("Не удалось открыть фото для правки. Выберите файл заново.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
   const node = file ? (
     <CropperModal
       file={file}
@@ -24,5 +43,5 @@ export function usePhotoCrop(ratio, onDone) {
       }}
     />
   ) : null;
-  return { open: setFile, node };
+  return { open: setFile, edit, error, loading, node };
 }

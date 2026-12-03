@@ -37,14 +37,6 @@ function ActorCard({ actor, onContact }) {
         )}
         <p className="vg-card-text">{actor.description}</p>
 
-        {actor.gallery.length > 0 && (
-          <div className="vg-mini-gallery" aria-hidden="true">
-            {actor.gallery.slice(0, 3).map((url) => (
-              <img key={url} src={url} alt="" loading="lazy" />
-            ))}
-          </div>
-        )}
-
         <div className="card-bottom">
           <button type="button" className="btn btn-primary" onClick={() => onContact(actor)}>
             {t("Связаться")}

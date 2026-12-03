@@ -4815,3 +4815,16 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
   flex: 1;
   max-width: 170px;
 }
+
+.photo-upload {
+  flex-wrap: wrap;
+}
+
+.crop-edit {
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.photo-upload .field-error {
+  flex-basis: 100%;
+}
