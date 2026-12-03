@@ -214,7 +214,7 @@ export async function fetchSmmSpecialists() {
   );
 
   // Одобренные заявки показываем в том же списке. Если SQL для заявок ещё не выполнен — просто пропускаем.
-  let applied = [];
+  let applied;
   try {
     const rows = check(
       await supabase
