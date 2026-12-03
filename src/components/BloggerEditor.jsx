@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
+import { usePhotoCrop, CROP_RATIO } from "../hooks/usePhotoCrop";
 import { CATEGORIES, GENDERS } from "../config";
 import { adminUpdateBlogger, uploadAvatar } from "../lib/api";
 import { useT } from "../i18n/lang";

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
+import { usePhotoCrop, CROP_RATIO } from "../hooks/usePhotoCrop";
 import { FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
 import { adminDeleteEvent, adminListEvents, adminSaveEvent, uploadAvatar } from "../lib/api";
 import { hasLink } from "../lib/format";

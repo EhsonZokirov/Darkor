@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
+import { usePhotoCrop, CROP_RATIO } from "../hooks/usePhotoCrop";
 import PrivacyConsent from "./PrivacyConsent";
 import { uploadAvatar } from "../lib/api";
 import { CONTACT_HINT, isValidContact } from "../lib/validate";

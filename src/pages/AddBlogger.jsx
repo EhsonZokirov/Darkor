@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { usePhotoCrop, CROP_RATIO } from "../components/PhotoCropper";
+import { usePhotoCrop, CROP_RATIO } from "../hooks/usePhotoCrop";
 import { Link } from "react-router-dom";
 import { CATEGORIES, CONTACT, GENDERS } from "../config";
 import Honeypot from "../components/Honeypot";
