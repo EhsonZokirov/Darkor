@@ -19,7 +19,6 @@ function AiSpecialistCard({ aiSpecialist, onContact }) {
         aria-label={t("Профиль: {name}", { name: aiSpecialist.name })}
       >
         <img src={aiSpecialist.image} alt={aiSpecialist.name} loading="lazy" />
-        <span className="category-badge">{aiSpecialist.city}</span>
       </Link>
 
       <div className="blogger-info">
@@ -30,7 +29,7 @@ function AiSpecialistCard({ aiSpecialist, onContact }) {
           </span>
         </div>
 
-        <p className="location">{aiSpecialist.specialty}</p>
+        <p className="location">{[aiSpecialist.specialty, aiSpecialist.city].filter(Boolean).join(" · ")}</p>
         <p className="vg-card-text">{aiSpecialist.description}</p>
 
         {aiSpecialist.gallery.length > 0 && (
