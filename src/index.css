@@ -4828,3 +4828,43 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 .photo-upload .field-error {
   flex-basis: 100%;
 }
+
+/* Страница SMM: заголовок крупнее, карточки по центру (flex) */
+.smm-pros {
+  padding-top: clamp(56px, 9vw, 100px);
+  text-align: center;
+}
+
+.smm-pros h2 {
+  font-size: clamp(32px, 5vw, 52px);
+}
+
+.smm-pros .smm-pros-sub {
+  max-width: 780px;
+  margin: 14px auto 36px;
+  font-size: clamp(16px, 2vw, 20px);
+  line-height: 1.6;
+}
+
+.smm-pro-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  text-align: left;
+}
+
+.smm-pro-grid > .smm-pro {
+  flex: 0 1 300px;
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .smm-pro-grid {
+    gap: 12px;
+  }
+
+  .smm-pro-grid > .smm-pro {
+    flex: 0 1 calc(50% - 6px);
+  }
+}
