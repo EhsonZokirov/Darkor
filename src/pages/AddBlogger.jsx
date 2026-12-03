@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usePhotoCrop, CROP_RATIO } from "../components/PhotoCropper";
 import { Link } from "react-router-dom";
 import { CATEGORIES, CONTACT, GENDERS } from "../config";
 import Honeypot from "../components/Honeypot";
@@ -137,8 +138,11 @@ function AddBloggerForm({ user }) {
     setErrors((current) => ({ ...current, [field]: "" }));
   }
 
+  const crop = usePhotoCrop(CROP_RATIO.blogger, (f) => setPhoto({ file: f, preview: URL.createObjectURL(f) }));
+
   function choosePhoto(event) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
 
     if (!PHOTO_TYPES.includes(file.type)) {
@@ -151,7 +155,7 @@ function AddBloggerForm({ user }) {
     }
 
     setErrors((current) => ({ ...current, photo: "" }));
-    setPhoto({ file, preview: URL.createObjectURL(file) });
+    crop.open(file);
   }
 
   function validate() {
@@ -309,6 +313,7 @@ function AddBloggerForm({ user }) {
           </div>
         ) : (
           <form className="add-blogger-form" onSubmit={handleSubmit} noValidate>
+      {crop.node}
             {!user && <Honeypot value={mail.trap} onChange={mail.setTrap} />}
 
             {existing && (

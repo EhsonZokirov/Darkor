@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
 import { CATEGORIES, GENDERS } from "../config";
 import { adminUpdateBlogger, uploadAvatar } from "../lib/api";
 import { useT } from "../i18n/lang";
@@ -66,8 +67,11 @@ function BloggerEditor({ item, adminId, onCancel, onSaved }) {
     setErrors((current) => ({ ...current, [field]: "" }));
   }
 
+  const crop = usePhotoCrop(CROP_RATIO.blogger, (f) => setPhoto({ file: f, preview: URL.createObjectURL(f) }));
+
   function choosePhoto(event) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
 
     if (!PHOTO_TYPES.includes(file.type)) {
@@ -80,7 +84,7 @@ function BloggerEditor({ item, adminId, onCancel, onSaved }) {
     }
 
     setErrors((current) => ({ ...current, photo: "" }));
-    setPhoto({ file, preview: URL.createObjectURL(file) });
+    crop.open(file);
   }
 
   function validate() {
@@ -156,6 +160,7 @@ function BloggerEditor({ item, adminId, onCancel, onSaved }) {
 
   return (
     <form className="editor-form" onSubmit={handleSubmit} noValidate>
+      {crop.node}
       <h3>{t("Правка анкеты:")} {item.name}</h3>
 
       <div className="form-grid">

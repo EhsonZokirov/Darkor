@@ -4746,3 +4746,72 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 .events-grid .event-card .card-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .events-grid .event-card .details-button { width: auto; padding: 8px 14px; }
 @media (max-width: 640px) { .events-grid .event-card .details-button { width: 100%; } .events-grid .event-card .card-bottom { flex-direction: column; align-items: stretch; } }
+
+/* Кадрирование фото */
+.crop-modal {
+  max-width: 420px;
+  text-align: center;
+}
+
+.crop-frame {
+  position: relative;
+  margin: 18px auto 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #000;
+  border: 2px solid var(--accent, #e11d2e);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  animation: fadeIn 0.4s var(--ease) both;
+}
+
+.crop-frame:active {
+  cursor: grabbing;
+}
+
+.crop-frame img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.crop-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, transparent 33.2%, rgba(255, 255, 255, 0.35) 33.3%, transparent 33.5%, transparent 66.5%, rgba(255, 255, 255, 0.35) 66.6%, transparent 66.8%),
+    linear-gradient(to bottom, transparent 33.2%, rgba(255, 255, 255, 0.35) 33.3%, transparent 33.5%, transparent 66.5%, rgba(255, 255, 255, 0.35) 66.6%, transparent 66.8%);
+}
+
+.crop-zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px auto 0;
+  max-width: 300px;
+  color: var(--text-2, inherit);
+}
+
+.crop-zoom input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent, #e11d2e);
+  padding: 0;
+}
+
+.crop-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.crop-actions .btn {
+  flex: 1;
+  max-width: 170px;
+}

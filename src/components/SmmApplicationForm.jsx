@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
 import PrivacyConsent from "./PrivacyConsent";
 import { uploadAvatar } from "../lib/api";
 import { CONTACT_HINT, isValidContact } from "../lib/validate";
@@ -53,8 +54,11 @@ function SmmApplicationForm({ item, ownerId, onSave, onSaved, submitLabel }) {
     setErrors((c) => ({ ...c, [field]: "" }));
   };
 
+  const crop = usePhotoCrop(CROP_RATIO.smm, (f) => setPhoto(f));
+
   function choosePhoto(event) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
     const error = !TYPES.includes(file.type)
       ? t("Нужен файл JPG, PNG или WebP")
@@ -62,7 +66,7 @@ function SmmApplicationForm({ item, ownerId, onSave, onSaved, submitLabel }) {
         ? t("Фото больше 3 МБ")
         : "";
     setErrors((c) => ({ ...c, photo: error }));
-    if (!error) setPhoto(file);
+    if (!error) crop.open(file);
   }
 
   function validate() {
@@ -118,6 +122,7 @@ function SmmApplicationForm({ item, ownerId, onSave, onSaved, submitLabel }) {
 
   return (
     <form className="add-blogger-form" onSubmit={handleSubmit} noValidate>
+      {crop.node}
       <div className="form-grid">
         <Field id="sa-name" label={t("Имя")} error={errors.name}>
           <input id="sa-name" type="text" value={form.name} aria-invalid={Boolean(errors.name)} onChange={(e) => update("name", e.target.value)} />
