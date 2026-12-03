@@ -13,6 +13,7 @@ function EventDetail() {
   const { lang, t } = useLang();
   const { item, loading } = useEvent(id);
   const [copied, setCopied] = useState(false);
+  const [now] = useState(() => Date.now());
 
   if (loading) {
     return (
@@ -38,7 +39,7 @@ function EventDetail() {
   }
 
   const when = formatEventDate(item.startsAt, lang);
-  const finished = new Date(item.startsAt).getTime() < Date.now() - 3 * 3600 * 1000;
+  const finished = new Date(item.startsAt).getTime() < now - 3 * 3600 * 1000;
 
   function goBack() {
     if (window.history.state && window.history.state.idx > 0) navigate(-1);
