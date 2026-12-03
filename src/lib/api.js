@@ -174,14 +174,16 @@ export async function adminCountNew() {
       .eq(column, value);
     return error ? 0 : n || 0;
   };
-  const [ads, messages, bloggers, videographers, smm] = await Promise.all([
+  const [ads, messages, bloggers, videographers, smm, ai, actors] = await Promise.all([
     count("ad_requests", "is_read", false),
     count("messages", "is_read", false),
     count("bloggers", "status", "pending"),
     count("videographers", "status", "pending"),
     count("smm_applications", "status", "pending"),
+    count("ai_specialists", "status", "pending"),
+    count("actors", "status", "pending"),
   ]);
-  return { ads, messages, bloggers, videographers, smm, total: ads + messages + bloggers + videographers + smm };
+  return { ads, messages, bloggers, videographers, smm, ai, actors, total: ads + messages + bloggers + videographers + smm + ai + actors };
 }
 
 export async function adminDeleteRow(table, id) {
@@ -456,4 +458,279 @@ export async function adminSetSmmApplicationStatus(id, status) {
 
 export async function adminDeleteSmmApplication(id) {
   check(await supabase.from("smm_applications").delete().eq("id", id));
+}
+
+// ---------- AI-специалисты ----------
+
+function toAiSpecialist(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    city: row.city,
+    specialty: row.specialty,
+    description: row.description,
+    image: row.image_url || PLACEHOLDER_IMAGE,
+    gallery: row.gallery || [],
+  };
+}
+
+function withAiSpecialistContact(row) {
+  const contacts = row.ai_specialist_contacts;
+  const contact = Array.isArray(contacts) ? contacts[0]?.contact : contacts?.contact;
+  return { ...row, contact: contact || "" };
+}
+
+export async function fetchApprovedAiSpecialists() {
+  const rows = check(
+    await supabase
+      .from("ai_specialists")
+      .select("*")
+      .eq("status", "approved")
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+  );
+  return rows.map(toAiSpecialist);
+}
+
+export async function fetchAiSpecialist(id) {
+  const row = check(await supabase.from("ai_specialists").select("*").eq("id", id).maybeSingle());
+  return row && row.status === "approved" ? toAiSpecialist(row) : null;
+}
+
+// Своя анкета AI-специалиста (как в базе) вместе с личным контактом.
+export async function fetchMyAiSpecialist(userId) {
+  const row = check(
+    await supabase
+      .from("ai_specialists")
+      .select("*, ai_specialist_contacts(contact)")
+      .eq("user_id", userId)
+      .maybeSingle()
+  );
+  return row ? withAiSpecialistContact(row) : null;
+}
+
+// Создаёт анкету или обновляет существующую. Статус всегда выставляет база.
+export async function saveMyAiSpecialist(userId, existingId, fields, contact) {
+  let id = existingId;
+
+  if (existingId) {
+    check(await supabase.from("ai_specialists").update(fields).eq("id", existingId));
+  } else {
+    const row = check(
+      await supabase
+        .from("ai_specialists")
+        .insert({ ...fields, user_id: userId })
+        .select("id")
+        .single()
+    );
+    id = row.id;
+  }
+
+  check(await supabase.from("ai_specialist_contacts").upsert({ ai_specialist_id: id, contact }));
+  return id;
+}
+
+export async function adminListAiSpecialists() {
+  const rows = check(
+    await supabase
+      .from("ai_specialists")
+      .select("*, ai_specialist_contacts(contact)")
+      .order("created_at", { ascending: false })
+  );
+  return rows.map(withAiSpecialistContact);
+}
+
+export async function adminSetAiSpecialistStatus(id, status) {
+  check(await supabase.from("ai_specialists").update({ status }).eq("id", id));
+}
+
+export async function adminDeleteAiSpecialist(id) {
+  check(await supabase.from("ai_specialists").delete().eq("id", id));
+}
+
+// Админ добавляет AI-специалиста сам (id пустой) или правит существующего. Новый сразу «одобрен».
+export async function adminSaveAiSpecialist(id, fields, contact) {
+  let savedId = id;
+  if (id) {
+    check(await supabase.from("ai_specialists").update(fields).eq("id", id));
+  } else {
+    const row = check(
+      await supabase
+        .from("ai_specialists")
+        .insert({ ...fields, status: "approved" })
+        .select("id")
+        .single()
+    );
+    savedId = row.id;
+  }
+
+  if (contact) {
+    check(await supabase.from("ai_specialist_contacts").upsert({ ai_specialist_id: savedId, contact }));
+  } else if (id) {
+    check(await supabase.from("ai_specialist_contacts").delete().eq("ai_specialist_id", id));
+  }
+}
+
+
+// ---------- Актёры и модели ----------
+
+function toActor(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    city: row.city,
+    specialty: row.specialty,
+    age: row.age || null,
+    height: row.height || null,
+    experience: row.experience || "",
+    description: row.description,
+    image: row.image_url || PLACEHOLDER_IMAGE,
+    gallery: row.gallery || [],
+  };
+}
+
+function withActorContact(row) {
+  const contacts = row.actor_contacts;
+  const contact = Array.isArray(contacts) ? contacts[0]?.contact : contacts?.contact;
+  return { ...row, contact: contact || "" };
+}
+
+export async function fetchApprovedActors() {
+  const rows = check(
+    await supabase
+      .from("actors")
+      .select("*")
+      .eq("status", "approved")
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+  );
+  return rows.map(toActor);
+}
+
+export async function fetchActor(id) {
+  const row = check(await supabase.from("actors").select("*").eq("id", id).maybeSingle());
+  return row && row.status === "approved" ? toActor(row) : null;
+}
+
+// Своя анкета анкеты (как в базе) вместе с личным контактом.
+export async function fetchMyActor(userId) {
+  const row = check(
+    await supabase
+      .from("actors")
+      .select("*, actor_contacts(contact)")
+      .eq("user_id", userId)
+      .maybeSingle()
+  );
+  return row ? withActorContact(row) : null;
+}
+
+// Создаёт анкету или обновляет существующую. Статус всегда выставляет база.
+export async function saveMyActor(userId, existingId, fields, contact) {
+  let id = existingId;
+
+  if (existingId) {
+    check(await supabase.from("actors").update(fields).eq("id", existingId));
+  } else {
+    const row = check(
+      await supabase
+        .from("actors")
+        .insert({ ...fields, user_id: userId })
+        .select("id")
+        .single()
+    );
+    id = row.id;
+  }
+
+  check(await supabase.from("actor_contacts").upsert({ actor_id: id, contact }));
+  return id;
+}
+
+export async function adminListActors() {
+  const rows = check(
+    await supabase
+      .from("actors")
+      .select("*, actor_contacts(contact)")
+      .order("created_at", { ascending: false })
+  );
+  return rows.map(withActorContact);
+}
+
+export async function adminSetActorStatus(id, status) {
+  check(await supabase.from("actors").update({ status }).eq("id", id));
+}
+
+export async function adminDeleteActor(id) {
+  check(await supabase.from("actors").delete().eq("id", id));
+}
+
+// Админ добавляет анкеты сам (id пустой) или правит существующего. Новый сразу «одобрен».
+export async function adminSaveActor(id, fields, contact) {
+  let savedId = id;
+  if (id) {
+    check(await supabase.from("actors").update(fields).eq("id", id));
+  } else {
+    const row = check(
+      await supabase
+        .from("actors")
+        .insert({ ...fields, status: "approved" })
+        .select("id")
+        .single()
+    );
+    savedId = row.id;
+  }
+
+  if (contact) {
+    check(await supabase.from("actor_contacts").upsert({ actor_id: savedId, contact }));
+  } else if (id) {
+    check(await supabase.from("actor_contacts").delete().eq("actor_id", id));
+  }
+}
+
+
+// ---------- Мероприятия ----------
+
+function toEvent(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description,
+    image: row.image_url || PLACEHOLDER_IMAGE,
+    city: row.city,
+    place: row.place || "",
+    startsAt: row.starts_at,
+    price: row.price || "",
+    contact: row.contact || "",
+  };
+}
+
+// Афиша: будущие события (с запасом в 3 часа, чтобы идущее сейчас не исчезало).
+export async function fetchUpcomingEvents() {
+  const since = new Date(Date.now() - 3 * 3600 * 1000).toISOString();
+  const rows = check(
+    await supabase
+      .from("events")
+      .select("*")
+      .eq("published", true)
+      .gte("starts_at", since)
+      .order("starts_at", { ascending: true })
+  );
+  return rows.map(toEvent);
+}
+
+export async function fetchEvent(id) {
+  const row = check(await supabase.from("events").select("*").eq("id", id).maybeSingle());
+  return row && row.published ? toEvent(row) : null;
+}
+
+export async function adminListEvents() {
+  return check(await supabase.from("events").select("*").order("starts_at", { ascending: false }));
+}
+
+export async function adminSaveEvent(id, fields) {
+  if (id) check(await supabase.from("events").update(fields).eq("id", id));
+  else check(await supabase.from("events").insert(fields));
+}
+
+export async function adminDeleteEvent(id) {
+  check(await supabase.from("events").delete().eq("id", id));
 }

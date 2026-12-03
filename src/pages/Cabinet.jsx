@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FaBullhorn, FaStar, FaVideo } from "react-icons/fa";
+import { FaBullhorn, FaMagic, FaStar, FaTheaterMasks, FaVideo } from "react-icons/fa";
 import { useAuth } from "../context/auth";
 import { BACKEND_ENABLED } from "../lib/supabase";
-import { fetchMyBlogger, fetchMySmmApplication, fetchMyVideographer } from "../lib/api";
+import { fetchMyActor, fetchMyAiSpecialist, fetchMyBlogger, fetchMySmmApplication, fetchMyVideographer } from "../lib/api";
 import { useT } from "../i18n/lang";
 
 const STATUS_LABEL = {
@@ -23,7 +23,7 @@ function Status({ item }) {
 function Cabinet() {
   const t = useT();
   const { user, role, loading } = useAuth();
-  const [mine, setMine] = useState({ id: null, blogger: null, videographer: null, smm: null });
+  const [mine, setMine] = useState({ id: null, blogger: null, videographer: null, smm: null, ai: null, actor: null });
 
   useEffect(() => {
     if (!BACKEND_ENABLED || !user) return undefined;
@@ -32,7 +32,9 @@ function Cabinet() {
       fetchMyBlogger(user.id).catch(() => null),
       fetchMyVideographer(user.id).catch(() => null),
       fetchMySmmApplication(user.id).catch(() => null),
-    ]).then(([blogger, videographer, smm]) => alive && setMine({ id: user.id, blogger, videographer, smm }));
+      fetchMyAiSpecialist(user.id).catch(() => null),
+      fetchMyActor(user.id).catch(() => null),
+    ]).then(([blogger, videographer, smm, ai, actor]) => alive && setMine({ id: user.id, blogger, videographer, smm, ai, actor }));
     return () => {
       alive = false;
     };
@@ -71,6 +73,8 @@ function Cabinet() {
   const blogger = ready ? mine.blogger : null;
   const videographer = ready ? mine.videographer : null;
   const smm = ready ? mine.smm : null;
+  const ai = ready ? mine.ai : null;
+  const actor = ready ? mine.actor : null;
 
   return (
     <div className="cabinet-page">
@@ -100,6 +104,22 @@ function Cabinet() {
           <p>{t("Анкета SMM-специалиста: услуги, цена, фото.")}</p>
           <Status item={smm} />
           <span className="cabinet-go">{smm ? t("Открыть анкету →") : t("Заполнить анкету →")}</span>
+        </Link>
+
+        <Link to="/add-ai" className="cabinet-card">
+          <FaMagic aria-hidden="true" />
+          <h2>{t("Я AI-специалист")}</h2>
+          <p>{t("Анкета AI-специалиста: специализация и портфолио.")}</p>
+          <Status item={ai} />
+          <span className="cabinet-go">{ai ? t("Открыть анкету →") : t("Заполнить анкету →")}</span>
+        </Link>
+
+        <Link to="/add-actor" className="cabinet-card">
+          <FaTheaterMasks aria-hidden="true" />
+          <h2>{t("Я актёр / модель")}</h2>
+          <p>{t("Анкета актёра или модели: параметры и фото.")}</p>
+          <Status item={actor} />
+          <span className="cabinet-go">{actor ? t("Открыть анкету →") : t("Заполнить анкету →")}</span>
         </Link>
       </div>
 

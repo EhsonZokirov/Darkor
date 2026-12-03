@@ -12,6 +12,14 @@ import BloggerProfile from "./pages/BloggerProfile";
 import Videographers from "./pages/Videographers";
 import VideographerProfile from "./pages/VideographerProfile";
 import AddVideographer from "./pages/AddVideographer";
+import AiSpecialists from "./pages/AiSpecialists";
+import AiSpecialistProfile from "./pages/AiSpecialistProfile";
+import AddAiSpecialist from "./pages/AddAiSpecialist";
+import Actors from "./pages/Actors";
+import ActorProfile from "./pages/ActorProfile";
+import AddActor from "./pages/AddActor";
+import Events from "./pages/Events";
+import EventDetail from "./pages/EventDetail";
 import SMM from "./pages/Smm";
 import AddBlogger from "./pages/AddBlogger";
 import Cabinet from "./pages/Cabinet";
@@ -41,6 +49,14 @@ function App() {
             <Route path="/videographers" element={<Videographers />} />
             <Route path="/videographer/:id" element={<VideographerProfile />} />
             <Route path="/add-videographer" element={<AddVideographer />} />
+            <Route path="/ai" element={<AiSpecialists />} />
+            <Route path="/ai-specialist/:id" element={<AiSpecialistProfile />} />
+            <Route path="/add-ai" element={<AddAiSpecialist />} />
+            <Route path="/actors" element={<Actors />} />
+            <Route path="/actor/:id" element={<ActorProfile />} />
+            <Route path="/add-actor" element={<AddActor />} />
+            <Route path="/events" element={<Events />} />
+            <Route path="/event/:id" element={<EventDetail />} />
             <Route path="/smm" element={<SMM />} />
             <Route path="/add-smm" element={<AddSmm />} />
             <Route path="/add-blogger" element={<AddBlogger />} />
