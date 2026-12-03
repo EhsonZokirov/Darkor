@@ -19,7 +19,6 @@ function VideographerCard({ videographer, onContact }) {
         aria-label={t("Профиль: {name}", { name: videographer.name })}
       >
         <img src={videographer.image} alt={videographer.name} loading="lazy" />
-        <span className="category-badge">{videographer.city}</span>
       </Link>
 
       <div className="blogger-info">
@@ -30,7 +29,7 @@ function VideographerCard({ videographer, onContact }) {
           </span>
         </div>
 
-        <p className="location">{videographer.specialty}</p>
+        <p className="location">{[videographer.specialty, videographer.city].filter(Boolean).join(" · ")}</p>
         <p className="vg-card-text">{videographer.description}</p>
 
         {videographer.gallery.length > 0 && (

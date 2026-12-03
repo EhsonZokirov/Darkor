@@ -19,7 +19,6 @@ function ActorCard({ actor, onContact }) {
         aria-label={t("Профиль: {name}", { name: actor.name })}
       >
         <img src={actor.image} alt={actor.name} loading="lazy" />
-        <span className="category-badge">{actor.city}</span>
       </Link>
 
       <div className="blogger-info">
@@ -30,7 +29,7 @@ function ActorCard({ actor, onContact }) {
           </span>
         </div>
 
-        <p className="location">{actor.specialty}</p>
+        <p className="location">{[actor.specialty, actor.city].filter(Boolean).join(" · ")}</p>
         {(actor.age || actor.height) && (
           <p className="actor-params">
             {[actor.age && `${actor.age} ${t("лет")}`, actor.height && `${actor.height} ${t("см")}`].filter(Boolean).join(" · ")}

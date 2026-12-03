@@ -15,9 +15,8 @@ function SmmCard({ specialist, onContact }) {
       />
 
       <div className="smm-pro-body">
-        <span className="category-badge smm-pro-city">{specialist.city}</span>
         <h3>{specialist.name}</h3>
-        <p className="smm-pro-specialty">{specialist.specialty}</p>
+        <p className="smm-pro-specialty">{[specialist.specialty, specialist.city].filter(Boolean).join(" · ")}</p>
 
         {specialist.services?.length > 0 && (
           <div className="smm-pro-tags">
