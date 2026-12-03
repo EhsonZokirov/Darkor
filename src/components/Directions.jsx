@@ -42,7 +42,7 @@ function Directions() {
   const items = [
     {
       key: "bloggers",
-      title: "BLOGGERS",
+      title: "Блогеры",
       text: "Блогеры и инфлюенсеры для рекламных интеграций и сотрудничества.",
       to: "/bloggers",
       icon: FaStar,
@@ -56,7 +56,7 @@ function Directions() {
     },
     {
       key: "videographers",
-      title: "VIDEOGRAPHERS",
+      title: "Видеографы",
       text: "Видеографы, операторы и специалисты по созданию видеоконтента.",
       to: "/videographers",
       icon: FaVideo,
@@ -88,7 +88,7 @@ function Directions() {
     },
     {
       key: "events",
-      title: "EVENTS",
+      title: "Мероприятия",
       text: "Концерты, фестивали, мероприятия и события Таджикистана.",
       to: "/events",
       icon: FaCalendarAlt,
