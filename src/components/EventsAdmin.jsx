@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
 import { FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
 import { adminDeleteEvent, adminListEvents, adminSaveEvent, uploadAvatar } from "../lib/api";
 import { hasLink } from "../lib/format";
@@ -42,12 +43,15 @@ function EventEditor({ item, adminId, onSaved, onCancel }) {
     setErrors((c) => ({ ...c, [field]: "" }));
   };
 
+  const crop = usePhotoCrop(CROP_RATIO.poster, (f) => setPhoto(f));
+
   function choosePhoto(event) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
     const error = !TYPES.includes(file.type) ? "Нужен файл JPG, PNG или WebP" : file.size > MAX_BYTES ? "Фото больше 3 МБ" : "";
     setErrors((c) => ({ ...c, photo: error }));
-    if (!error) setPhoto(file);
+    if (!error) crop.open(file);
   }
 
   function validate() {
@@ -106,6 +110,7 @@ function EventEditor({ item, adminId, onSaved, onCancel }) {
 
   return (
     <form className="editor-form" onSubmit={handleSubmit} noValidate>
+      {crop.node}
       <h3>{item ? `${t("Правка мероприятия:")} ${item.title}` : t("Новое мероприятие")}</h3>
 
       <div className="form-grid">

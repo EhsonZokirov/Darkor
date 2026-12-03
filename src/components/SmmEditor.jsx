@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
 import { adminSaveSmm, uploadAvatar } from "../lib/api";
 import { useT } from "../i18n/lang";
 import { hasLink } from "../lib/format";
@@ -56,8 +57,11 @@ function SmmEditor({ item, adminId, onCancel, onSaved }) {
     setErrors((current) => ({ ...current, [field]: "" }));
   }
 
+  const crop = usePhotoCrop(CROP_RATIO.smm, (f) => setPhoto({ file: f, preview: URL.createObjectURL(f) }));
+
   function choosePhoto(event) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
 
     if (!PHOTO_TYPES.includes(file.type)) {
@@ -69,7 +73,7 @@ function SmmEditor({ item, adminId, onCancel, onSaved }) {
       return;
     }
     setErrors((current) => ({ ...current, photo: "" }));
-    setPhoto({ file, preview: URL.createObjectURL(file) });
+    crop.open(file);
   }
 
   function validate() {
@@ -132,6 +136,7 @@ function SmmEditor({ item, adminId, onCancel, onSaved }) {
 
   return (
     <form className="editor-form" onSubmit={handleSubmit} noValidate>
+      {crop.node}
       <h3>{item ? t("Правка специалиста:") + " " + item.name : t("Новый SMM-специалист")}</h3>
 
       <div className="form-grid">

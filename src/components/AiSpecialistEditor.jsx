@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { usePhotoCrop, CROP_RATIO } from "./PhotoCropper";
 import { FiX } from "react-icons/fi";
 import PrivacyConsent from "./PrivacyConsent";
 import { uploadAvatar } from "../lib/api";
@@ -70,12 +71,15 @@ function AiSpecialistEditor({ item, ownerId, mode = "owner", onSave, onSaved, on
   const badFile = (file) =>
     !TYPES.includes(file.type) ? t("Нужен файл JPG, PNG или WebP") : file.size > MAX_BYTES ? t("Фото больше 3 МБ") : "";
 
+  const crop = usePhotoCrop(CROP_RATIO.wide, (f) => setPhoto(f));
+
   function choosePhoto(event) {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
     const error = badFile(file);
     setErrors((c) => ({ ...c, photo: error }));
-    if (!error) setPhoto(file);
+    if (!error) crop.open(file);
   }
 
   function chooseGallery(event) {
@@ -153,6 +157,7 @@ function AiSpecialistEditor({ item, ownerId, mode = "owner", onSave, onSaved, on
 
   return (
     <form className={admin ? "editor-form" : "add-blogger-form"} onSubmit={handleSubmit} noValidate>
+      {crop.node}
       {admin && <h3>{item ? `${t("Правка AI-специалиста:")} ${item.name}` : t("Новый AI-специалист")}</h3>}
 
       <div className="form-grid">
