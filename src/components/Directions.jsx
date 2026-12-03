@@ -80,7 +80,7 @@ function Directions() {
     },
     {
       key: "actors",
-      title: "ACTORS",
+      title: "Актёры/Модели",
       text: "Актёры и модели для рекламы, клипов, фильмов и съёмок.",
       to: "/actors",
       icon: FaTheaterMasks,
