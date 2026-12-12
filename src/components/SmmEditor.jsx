@@ -95,6 +95,7 @@ function SmmEditor({ item, adminId, onCancel, onSaved }) {
     for (const key of ["instagram", "telegram", "contact"]) {
       if (length(form[key]) > 200) found[key] = t("Не длиннее 200 символов");
     }
+    if (!photoSrc) found.photo = t("Добавьте фото — без него анкету отправить нельзя");
     return found;
   }
 

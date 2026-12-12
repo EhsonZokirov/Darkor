@@ -83,6 +83,7 @@ function SmmApplicationForm({ item, ownerId, onSave, onSaved, submitLabel }) {
     if (len(form.description) < 10) found.description = "Расскажите о себе хотя бы в одном-двух предложениях";
     else if (len(form.description) > 2000) found.description = "Не длиннее 2000 символов";
     else if (hasLink(form.description)) found.description = "В описании нельзя оставлять ссылки";
+    if (!photoSrc) found.photo = "Добавьте фото — без него анкету отправить нельзя";
     if (!form.agree) found.agree = "Нужно ваше согласие на публикацию";
     return found;
   }

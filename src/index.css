@@ -4872,27 +4872,14 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 /* =========================================================
    Новый год: шапка на логотипе и снегопад
 ========================================================= */
-.logo-mark-wrap {
-  position: relative;
-  display: inline-flex;
-}
-
-.santa-hat {
-  position: absolute;
-  top: -8px;
-  right: -8px;
-  width: 22px;
-  height: auto;
-  transform: scaleX(-1) rotate(-14deg);
-  transform-origin: 30% 90%;
-  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
-  pointer-events: none;
-  animation: hatSway 4s ease-in-out infinite;
-}
-
-@keyframes hatSway {
-  0%, 100% { transform: scaleX(-1) rotate(-14deg); }
-  50% { transform: scaleX(-1) rotate(-8deg); }
+.logo-mark-santa {
+  display: block;
+  width: auto;
+  height: 42px;
+  margin: -6px 0;
+  transform: translateY(-5px);
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+  object-fit: contain;
 }
 
 .snowfall {
@@ -4931,6 +4918,43 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
   transform: scale(1.08);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .santa-hat { animation: none; }
+/* Мобильное меню: пункты плитками в несколько колонок (flex), а не одним столбцом */
+@media (max-width: 1180px) {
+  .nav-links {
+    max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto;
+  }
+
+  .nav-main {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .nav-main a:not(.btn) {
+    flex: 1 1 calc(33.333% - 10px);
+    min-width: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 12px;
+    font-size: 16px;
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+
+  .nav-main a:not(.btn).active {
+    border-color: var(--accent, #e11d2e);
+  }
+}
+
+@media (max-width: 420px) {
+  .nav-main a:not(.btn) {
+    flex-basis: calc(50% - 10px);
+    min-width: 0;
+  }
 }

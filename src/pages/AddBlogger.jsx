@@ -189,6 +189,8 @@ function AddBloggerForm({ user }) {
       next.description = t("В описании нельзя оставлять ссылки");
     }
 
+    if (!photoSrc) next.photo = t("Добавьте фото — без него анкету отправить нельзя");
+
     if (!form.agree) next.agree = t("Нужно ваше согласие на публикацию");
 
     return next;
