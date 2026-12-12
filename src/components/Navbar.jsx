@@ -114,6 +114,7 @@ function Navbar() {
   }, [open]);
 
   return (
+    <>
     <header
       className={`navbar ${scrolled ? "scrolled" : ""} ${open ? "open" : ""}`}
     >
@@ -218,8 +219,9 @@ function Navbar() {
         </button>
       </div>
 
-      <div className="nav-backdrop" onClick={closeMenu} />
     </header>
+    <div className={`nav-backdrop ${open ? "open" : ""}`} onClick={closeMenu} aria-hidden="true" />
+    </>
   );
 }
 
