@@ -1,3 +1,4 @@
+import Snowfall from "./Snowfall";
 import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
@@ -11,6 +12,7 @@ function Layout() {
   return (
     <>
       <Ornament />
+      <Snowfall />
       <Navbar />
 
       <div className="page" key={pathname}>
