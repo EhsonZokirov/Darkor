@@ -315,18 +315,7 @@ function Admin() {
                     </span>
                   </div>
 
-                  <p className="admin-meta">
-                    {item.city} · {t(item.gender)} · {t(item.category)} ·{" "}
-                    {item.price > 0 ? `${item.price} ${t("сом")}` : t("цена по запросу")}
-                  </p>
-                  <p className="admin-meta">
-                    {t("Контакт:")} <strong>{item.contact || "—"}</strong>
-                  </p>
-                  <p className="admin-meta">
-                    IG: {item.instagram || "—"} · TikTok: {item.tiktok || "—"} · YouTube:{" "}
-                    {item.youtube || "—"}
-                  </p>
-                  <p className="admin-text">{item.description}</p>
+                  <p className="admin-meta">{t(item.category)}</p>
 
                   <div className="admin-actions">
                     <button
@@ -522,15 +511,7 @@ function Admin() {
                       {item.published ? t("Показывается") : t("Скрыт")}
                     </span>
                   </div>
-                  <p className="admin-meta">
-                    {item.city} · {item.specialty} ·{" "}
-                    {item.price > 0 ? `${item.price} ${t("сом")}` : t("цена по запросу")}
-                  </p>
-                  <p className="admin-meta">
-                    IG: {item.instagram || "—"} · Telegram: {item.telegram || "—"} · {t("Телефон:")}{" "}
-                    {item.contact || "—"}
-                  </p>
-                  <p className="admin-text">{item.description}</p>
+                  <p className="admin-meta">{item.specialty}</p>
 
                   <div className="admin-actions">
                     <button

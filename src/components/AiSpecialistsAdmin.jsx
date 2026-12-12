@@ -116,21 +116,7 @@ function AiSpecialistsAdmin({ adminId }) {
                   <h3>{item.name}</h3>
                   <span className={`status-badge status-${item.status}`}>{t(STATUS_LABEL[item.status])}</span>
                 </div>
-                <p className="admin-meta">
-                  {item.city} · {item.specialty}
-                </p>
-                <p className="admin-meta">
-                  {t("Контакт:")} <strong>{item.contact || "—"}</strong> · {t("Фото работ:")} {item.gallery?.length || 0}
-                </p>
-                <p className="admin-text">{item.description}</p>
-
-                {item.gallery?.length > 0 && (
-                  <div className="vg-mini-gallery">
-                    {item.gallery.map((url) => (
-                      <img key={url} src={url} alt="" loading="lazy" />
-                    ))}
-                  </div>
-                )}
+                <p className="admin-meta">{item.specialty}</p>
 
                 <div className="admin-actions">
                   {item.status !== "approved" && (

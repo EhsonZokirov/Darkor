@@ -4975,13 +4975,11 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 
 /* Админка на телефоне: вкладки и фильтры плитками, как пункты мобильного меню */
 @media (max-width: 820px) {
-  .admin-tabs,
-  .admin-filters {
+  .admin-tabs {
     gap: 10px;
   }
 
-  .admin-tabs .chip,
-  .admin-filters .chip {
+  .admin-tabs .chip {
     flex: 1 1 calc(50% - 10px);
     min-width: 0;
     display: flex;
@@ -4997,15 +4995,31 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
     box-shadow: none;
   }
 
-  .admin-tabs .chip .admin-count,
-  .admin-filters .chip .admin-count {
+  .admin-tabs .chip .admin-count {
     margin-left: 0;
   }
 
-  .admin-tabs .chip.active,
-  .admin-filters .chip.active {
+  .admin-tabs .chip.active {
     color: var(--text);
     background: rgba(225, 29, 46, 0.12);
     border-color: var(--accent, #e11d2e);
   }
+}
+
+/* Админка: кнопка «Подробнее» в компактных карточках */
+.admin-more {
+  padding: 0;
+  margin: 2px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-2);
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.admin-details {
+  margin-bottom: 12px;
+  animation: fadeIn 0.3s var(--ease) both;
 }

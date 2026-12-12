@@ -17,7 +17,8 @@ function SmmApplicationsAdmin() {
   const t = useT();
   const [state, setState] = useState({ loaded: false, error: "", list: [] });
   const [filter, setFilter] = useState("pending");
-    const [busy, setBusy] = useState(null);
+  const [busy, setBusy] = useState(null);
+  const [open, setOpen] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -88,14 +89,23 @@ function SmmApplicationsAdmin() {
                   <h3>{item.name}</h3>
                   <span className={`status-badge status-${item.status}`}>{t(STATUS_LABEL[item.status])}</span>
                 </div>
-                <p className="admin-meta">
-                  {item.city} · {item.specialty}{item.price > 0 ? ` · ${t("от")} ${item.price}` : ""}
-                </p>
-                <p className="admin-meta">
-                  {t("Контакт:")} <strong>{item.contact || "—"}</strong>
-                </p>
-                {item.services?.length > 0 && <p className="admin-meta">{item.services.join(", ")}</p>}
-                <p className="admin-text">{item.description}</p>
+                <p className="admin-meta">{item.specialty}</p>
+
+                <button type="button" className="admin-more" aria-expanded={open === item.id} onClick={() => setOpen(open === item.id ? null : item.id)}>
+                  {open === item.id ? t("Свернуть") : t("Подробнее")}
+                </button>
+                {open === item.id && (
+                  <div className="admin-details">
+                    <p className="admin-meta">
+                      {item.city}{item.price > 0 ? ` · ${t("от")} ${item.price}` : ""}
+                    </p>
+                    <p className="admin-meta">
+                      {t("Контакт:")} <strong>{item.contact || "—"}</strong>
+                    </p>
+                    {item.services?.length > 0 && <p className="admin-meta">{item.services.join(", ")}</p>}
+                    <p className="admin-text">{item.description}</p>
+                  </div>
+                )}
 
                 <div className="admin-actions">
                   {item.status !== "approved" && (
