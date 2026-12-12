@@ -113,6 +113,8 @@ function BloggerEditor({ item, adminId, onCancel, onSaved }) {
       found.description = t("В описании нельзя оставлять ссылки");
     }
 
+    if (!photoSrc) found.photo = t("Добавьте фото — без него анкету отправить нельзя");
+
     return found;
   }
 
