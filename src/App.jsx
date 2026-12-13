@@ -22,6 +22,7 @@ import Events from "./pages/Events";
 import EventDetail from "./pages/EventDetail";
 import SMM from "./pages/Smm";
 import AddBlogger from "./pages/AddBlogger";
+import Notifications from "./pages/Notifications";
 import Cabinet from "./pages/Cabinet";
 import AddSmm from "./pages/AddSmm";
 import Contacts from "./pages/Contacts";
@@ -61,6 +62,7 @@ function App() {
             <Route path="/add-smm" element={<AddSmm />} />
             <Route path="/add-blogger" element={<AddBlogger />} />
             <Route path="/cabinet" element={<Cabinet />} />
+            <Route path="/notifications" element={<Notifications />} />
             <Route path="/login" element={<Login />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/privacy" element={<Privacy />} />

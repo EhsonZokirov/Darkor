@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiTrash2 } from "react-icons/fi";
+import { FiMail, FiTrash2 } from "react-icons/fi";
 import { adminDeleteSmmApplication, adminListSmmApplications, adminSetSmmApplicationStatus } from "../lib/api";
 import { ADMIN_CHANGED } from "../hooks/useAdminBadge";
 import { useT } from "../i18n/lang";
@@ -13,7 +13,7 @@ const FILTERS = [
 ];
 
 // Заявки SMM-специалистов в админке: модерация и удаление.
-function SmmApplicationsAdmin() {
+function SmmApplicationsAdmin({ onWrite }) {
   const t = useT();
   const [state, setState] = useState({ loaded: false, error: "", list: [] });
   const [filter, setFilter] = useState("pending");
@@ -108,6 +108,11 @@ function SmmApplicationsAdmin() {
                 )}
 
                 <div className="admin-actions">
+                  {onWrite && item.user_id && (
+                    <button type="button" className="btn btn-ghost" onClick={() => onWrite(item.user_id, item.name)}>
+                      <FiMail aria-hidden="true" /> {t("Написать")}
+                    </button>
+                  )}
                   {item.status !== "approved" && (
                     <button type="button" className="btn btn-primary" disabled={busy === item.id} onClick={() => run(item.id, () => adminSetSmmApplicationStatus(item.id, "approved"))}>
                       {t("Одобрить")}

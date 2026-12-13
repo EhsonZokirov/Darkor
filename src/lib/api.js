@@ -734,3 +734,58 @@ export async function adminSaveEvent(id, fields) {
 export async function adminDeleteEvent(id) {
   check(await supabase.from("events").delete().eq("id", id));
 }
+
+// ---------- Уведомления и личные сообщения от админа ----------
+
+// Что видит текущий пользователь (рассылки для него и личные сообщения) + прочитано ли.
+export async function fetchMyNotifications() {
+  const rows = check(
+    await supabase
+      .from("notifications")
+      .select("id, title, body, audience, created_at")
+      .order("created_at", { ascending: false })
+      .limit(50)
+  );
+  const reads = check(await supabase.from("notification_reads").select("notification_id"));
+  const seen = new Set(reads.map((r) => r.notification_id));
+  return rows.map((row) => ({ ...row, read: seen.has(row.id) }));
+}
+
+export async function markNotificationsRead(ids) {
+  if (!ids.length) return;
+  check(
+    await supabase
+      .from("notification_reads")
+      .upsert(ids.map((id) => ({ notification_id: id })), { onConflict: "notification_id,user_id", ignoreDuplicates: true })
+  );
+}
+
+export async function adminListNotifications() {
+  return check(
+    await supabase
+      .from("notifications")
+      .select("id, title, body, audience, target_user, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100)
+  );
+}
+
+// audience: all | blogger | videographer | smm | ai | actor | user (тогда нужен targetUser)
+export async function adminSendNotification({ title, body, audience, targetUser }) {
+  check(
+    await supabase.from("notifications").insert({
+      title: title.trim(),
+      body: body.trim(),
+      audience,
+      target_user: audience === "user" ? targetUser : null,
+    })
+  );
+}
+
+export async function adminDeleteNotification(id) {
+  check(await supabase.from("notifications").delete().eq("id", id));
+}
+
+export async function adminAudienceSize(audience) {
+  return check(await supabase.rpc("notification_audience_size", { p_audience: audience })) ?? 0;
+}

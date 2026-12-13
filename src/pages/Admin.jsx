@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiCheck, FiCheckCircle, FiRotateCcw } from "react-icons/fi";
+import { FiCheck, FiCheckCircle, FiMail, FiRotateCcw } from "react-icons/fi";
 import BloggerEditor from "../components/BloggerEditor";
 import { useAuth } from "../context/auth";
 import SmmEditor from "../components/SmmEditor";
@@ -10,6 +10,7 @@ import AiSpecialistsAdmin from "../components/AiSpecialistsAdmin";
 import ActorsAdmin from "../components/ActorsAdmin";
 import EventsAdmin from "../components/EventsAdmin";
 import SmmApplicationsAdmin from "../components/SmmApplicationsAdmin";
+import NotificationsAdmin from "../components/NotificationsAdmin";
 import { BACKEND_ENABLED } from "../lib/supabase";
 import {
   adminDeleteBlogger,
@@ -132,6 +133,11 @@ function Admin() {
   const [filter, setFilter] = useState("pending");
   const [busyId, setBusyId] = useState(null);
   const [smmEditing, setSmmEditing] = useState(null); // null | "new" | id
+  const [composeTo, setComposeTo] = useState(null); // { userId, name } — личное сообщение
+  const writeTo = (userId, name) => {
+    setComposeTo({ userId, name });
+    setTab("notify");
+  };
   const [editingId, setEditingId] = useState(null);
   const [readFilter, setReadFilter] = useState("new"); // new | all
 
@@ -240,6 +246,7 @@ function Admin() {
     { value: "actors", label: "Актёры и модели", count: 0 },
     { value: "events", label: "Мероприятия", count: 0 },
     { value: "smm", label: "SMM-специалисты", count: 0 },
+    { value: "notify", label: "Рассылка", count: 0 },
     { value: "banners", label: "Баннеры", count: 0 },
   ];
 
@@ -318,6 +325,11 @@ function Admin() {
                   <p className="admin-meta">{t(item.category)}</p>
 
                   <div className="admin-actions">
+                    {item.user_id && (
+                      <button type="button" className="btn btn-ghost" onClick={() => writeTo(item.user_id, item.name)}>
+                        <FiMail aria-hidden="true" /> {t("Написать")}
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="btn btn-ghost"
@@ -448,17 +460,18 @@ function Admin() {
         </>
       )}
 
-      {data.loaded && tab === "videographers" && <VideographersAdmin adminId={user.id} />}
-      {data.loaded && tab === "ai" && <AiSpecialistsAdmin adminId={user.id} />}
-      {data.loaded && tab === "actors" && <ActorsAdmin adminId={user.id} />}
+      {data.loaded && tab === "videographers" && <VideographersAdmin adminId={user.id} onWrite={writeTo} />}
+      {data.loaded && tab === "ai" && <AiSpecialistsAdmin adminId={user.id} onWrite={writeTo} />}
+      {data.loaded && tab === "actors" && <ActorsAdmin adminId={user.id} onWrite={writeTo} />}
       {data.loaded && tab === "events" && <EventsAdmin adminId={user.id} />}
 
+      {tab === "notify" && <NotificationsAdmin compose={composeTo} onClearCompose={() => setComposeTo(null)} />}
       {data.loaded && tab === "banners" && <AdsManager adminId={user.id} />}
 
       {data.loaded && tab === "smm" && (
         <>
           <h3 className="admin-subtitle">{t("Заявки SMM-специалистов")}</h3>
-          <SmmApplicationsAdmin />
+          <SmmApplicationsAdmin onWrite={writeTo} />
           <h3 className="admin-subtitle">{t("Карточки, добавленные админом")}</h3>
         <div className="admin-list">
           {smmEditing === "new" ? (
