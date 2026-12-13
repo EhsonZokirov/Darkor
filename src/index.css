@@ -5177,3 +5177,70 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 .nav-bell svg {
   display: block;
 }
+
+/* Мобильное меню: плавное раскрытие панели и поочерёдное появление плиток */
+@keyframes menuItemIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes lang-pop-up {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 1180px) {
+  .nav-links {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-10px);
+    transition:
+      clip-path 0.5s var(--ease),
+      transform 0.5s var(--ease),
+      opacity 0.3s,
+      visibility 0.5s;
+  }
+
+  .navbar.open .nav-links {
+    clip-path: inset(0 0 -200px 0);
+  }
+
+  .navbar.open .nav-main a:not(.btn),
+  .navbar.open .nav-actions > * {
+    animation: menuItemIn 0.5s var(--ease) both;
+  }
+
+  .navbar.open .nav-main a:nth-child(1) { animation-delay: 0.06s; }
+  .navbar.open .nav-main a:nth-child(2) { animation-delay: 0.1s; }
+  .navbar.open .nav-main a:nth-child(3) { animation-delay: 0.14s; }
+  .navbar.open .nav-main a:nth-child(4) { animation-delay: 0.18s; }
+  .navbar.open .nav-main a:nth-child(5) { animation-delay: 0.22s; }
+  .navbar.open .nav-main a:nth-child(6) { animation-delay: 0.26s; }
+  .navbar.open .nav-main a:nth-child(7) { animation-delay: 0.3s; }
+  .navbar.open .nav-main a:nth-child(8) { animation-delay: 0.34s; }
+  .navbar.open .nav-actions > :nth-child(1) { animation-delay: 0.3s; }
+  .navbar.open .nav-actions > :nth-child(2) { animation-delay: 0.34s; }
+  .navbar.open .nav-actions > :nth-child(3) { animation-delay: 0.38s; }
+  .navbar.open .nav-actions > :nth-child(4) { animation-delay: 0.42s; }
+  .navbar.open .nav-actions > :nth-child(5) { animation-delay: 0.46s; }
+
+  /* Выбор языка раскрывается вверх, чтобы список не обрезался краем панели */
+  .lang-menu-list {
+    top: auto;
+    bottom: calc(100% + 8px);
+    left: auto;
+    right: 0;
+    transform-origin: bottom right;
+    animation-name: lang-pop-up;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar.open .nav-main a:not(.btn),
+  .navbar.open .nav-actions > * {
+    animation: none;
+  }
+
+  .nav-links {
+    transition: opacity 0.2s, visibility 0.2s;
+  }
+}
