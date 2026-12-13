@@ -5155,3 +5155,25 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
     text-wrap: balance;
   }
 }
+
+/* Колокольчик: перебиваем общие стили ссылок меню (отступы, подчёркивание), чтобы значок был ровно по центру */
+.nav-links a.nav-bell:not(.btn) {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  padding: 0;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.nav-links a.nav-bell:not(.btn)::after {
+  display: none;
+}
+
+.nav-bell svg {
+  display: block;
+}
