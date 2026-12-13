@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiEdit2, FiPlus, FiTrash2 } from "react-icons/fi";
+import { FiEdit2, FiMail, FiPlus, FiTrash2 } from "react-icons/fi";
 import ActorEditor from "./ActorEditor";
 import {
   adminDeleteActor,
@@ -19,7 +19,7 @@ const FILTERS = [
 ];
 
 // Вкладка «Актёры и модели» в админке: модерация, правка, добавление и удаление.
-function ActorsAdmin({ adminId }) {
+function ActorsAdmin({ adminId, onWrite }) {
   const t = useT();
   const [state, setState] = useState({ loaded: false, error: "", list: [] });
   const [filter, setFilter] = useState("pending");
@@ -119,6 +119,11 @@ function ActorsAdmin({ adminId }) {
                 <p className="admin-meta">{item.specialty}</p>
 
                 <div className="admin-actions">
+                  {onWrite && item.user_id && (
+                    <button type="button" className="btn btn-ghost" onClick={() => onWrite(item.user_id, item.name)}>
+                      <FiMail aria-hidden="true" /> {t("Написать")}
+                    </button>
+                  )}
                   {item.status !== "approved" && (
                     <button type="button" className="btn btn-primary" disabled={busy === item.id} onClick={() => run(item.id, () => adminSetActorStatus(item.id, "approved"))}>
                       {t("Одобрить")}

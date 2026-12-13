@@ -5023,3 +5023,120 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
   margin-bottom: 12px;
   animation: fadeIn 0.3s var(--ease) both;
 }
+
+/* Уведомления: колокольчик в меню, страница и форма рассылки в админке */
+.nav-bell {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 18px;
+  transition: transform 0.3s var(--ease), border-color 0.3s var(--ease);
+}
+
+.nav-bell:hover,
+.nav-bell.active {
+  border-color: var(--border-2);
+  transform: translateY(-1px);
+}
+
+.nav-bell-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  background: var(--accent-grad);
+  border-radius: 999px;
+  animation: pulse 2s infinite;
+}
+
+.notify-readall {
+  margin-bottom: 18px;
+}
+
+.notify-empty {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.notify-list {
+  display: grid;
+  gap: 14px;
+}
+
+.notify-card {
+  padding: 18px 20px;
+  animation: fadeIn 0.5s calc(var(--i, 0) * 0.06s) var(--ease) both;
+  cursor: default;
+}
+
+.notify-card.is-new {
+  border-color: rgba(255, 70, 58, 0.5);
+  cursor: pointer;
+}
+
+.notify-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notify-top h2 {
+  font-size: 18px;
+}
+
+.notify-new {
+  flex: none;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent-grad);
+  border-radius: 999px;
+}
+
+.notify-body {
+  margin: 10px 0;
+  white-space: pre-line;
+  color: var(--text);
+}
+
+.notify-date {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.notify-form {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 28px;
+  padding: 20px;
+}
+
+.notify-form textarea,
+.notify-form select,
+.notify-form input {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-bell-badge,
+  .notify-card {
+    animation: none;
+  }
+}

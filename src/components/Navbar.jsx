@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { FaGamepad } from "react-icons/fa";
-import { FiChevronDown } from "react-icons/fi";
+import { FiBell, FiChevronDown } from "react-icons/fi";
 import Logo from "./Logo";
 import { useAuth } from "../context/auth";
 import { useLang } from "../i18n/lang";
 import ThemeToggle from "./ThemeToggle";
 import { BACKEND_ENABLED } from "../lib/supabase";
 import { useAdminBadge } from "../hooks/useAdminBadge";
+import { useUnreadNotifications } from "../hooks/useNotifications";
 
 const LINKS = [
   { to: "/bloggers", label: "Блогеры" },
@@ -85,6 +86,7 @@ function Navbar() {
   const { user, role, signOut } = useAuth();
   const [open, setOpen] = useState(false);
   const adminCount = useAdminBadge(BACKEND_ENABLED && role === "admin");
+  const unreadCount = useUnreadNotifications(BACKEND_ENABLED && Boolean(user));
   const badgeText = adminCount > 99 ? "99+" : String(adminCount);
   const [scrolled, setScrolled] = useState(() => window.scrollY > 10);
 
@@ -172,6 +174,19 @@ function Navbar() {
           </div>
 
           <div className="nav-actions">
+            {BACKEND_ENABLED && user && (
+              <NavLink
+                to="/notifications"
+                onClick={closeMenu}
+                className={({ isActive }) => `nav-bell ${isActive ? "active" : ""}`}
+                aria-label={unreadCount > 0 ? `${t("Уведомления")}: ${unreadCount}` : t("Уведомления")}
+                title={t("Уведомления")}
+              >
+                <FiBell aria-hidden="true" />
+                {unreadCount > 0 && <span className="nav-bell-badge">{unreadCount > 9 ? "9+" : unreadCount}</span>}
+              </NavLink>
+            )}
+
             <NavLink
               to="/game"
               onClick={closeMenu}
