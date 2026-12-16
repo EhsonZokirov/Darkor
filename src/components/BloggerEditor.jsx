@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { usePhotoCrop, CROP_RATIO } from "../hooks/usePhotoCrop";
 import { CATEGORIES, GENDERS } from "../config";
-import { adminUpdateBlogger, uploadAvatar } from "../lib/api";
+import { adminCreateBlogger, adminUpdateBlogger, uploadAvatar } from "../lib/api";
 import { useT } from "../i18n/lang";
 import { hasLink, looksLikeAccount } from "../lib/format";
 
@@ -27,7 +27,9 @@ function Field({ id, label, error, children }) {
 }
 
 // Форма правки анкеты в админ-панели.
-function BloggerEditor({ item, adminId, onCancel, onSaved }) {
+function BloggerEditor({ item: itemProp, adminId, onCancel, onSaved }) {
+  const item = itemProp || {}; // без анкеты — режим «добавить блогера»
+  const isNew = !itemProp;
   const t = useT();
   const [form, setForm] = useState({
     name: item.name || "",
@@ -150,7 +152,8 @@ function BloggerEditor({ item, adminId, onCancel, onSaved }) {
         image_url: imageUrl,
       };
 
-      await adminUpdateBlogger(item.id, fields, form.contact.trim());
+      if (isNew) await adminCreateBlogger(fields, form.contact.trim());
+      else await adminUpdateBlogger(item.id, fields, form.contact.trim());
       await onSaved();
     } catch (error) {
       setServerError(error.message);
@@ -163,7 +166,7 @@ function BloggerEditor({ item, adminId, onCancel, onSaved }) {
   return (
     <form className="editor-form" onSubmit={handleSubmit} noValidate>
       {crop.node}
-      <h3>{t("Правка анкеты:")} {item.name}</h3>
+      <h3>{isNew ? t("Новый блогер") : `${t("Правка анкеты:")} ${item.name}`}</h3>
 
       <div className="form-grid">
         <Field id="ed-name" label={t("Имя или псевдоним")} error={errors.name}>
