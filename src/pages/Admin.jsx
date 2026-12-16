@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { FiCheck, FiCheckCircle, FiMail, FiRotateCcw } from "react-icons/fi";
+import { FiCheck, FiCheckCircle, FiMail, FiPlus, FiRotateCcw } from "react-icons/fi";
 import BloggerEditor from "../components/BloggerEditor";
 import { useAuth } from "../context/auth";
 import SmmEditor from "../components/SmmEditor";
@@ -138,7 +138,7 @@ function Admin() {
     setComposeTo({ userId, name });
     setTab("notify");
   };
-  const [editingId, setEditingId] = useState(null);
+  const [editingId, setEditingId] = useState(null); // null | "new" | id
   const [readFilter, setReadFilter] = useState("new"); // new | all
 
   useEffect(() => {
@@ -294,7 +294,25 @@ function Admin() {
             ))}
           </div>
 
-          {visible.length === 0 && <p className="admin-empty">{t("Здесь пока пусто.")}</p>}
+          {editingId === "new" ? (
+            <article className="admin-item card-surface editing">
+              <BloggerEditor
+                item={null}
+                adminId={user.id}
+                onCancel={() => setEditingId(null)}
+                onSaved={async () => {
+                  await reload();
+                  setEditingId(null);
+                }}
+              />
+            </article>
+          ) : (
+            <button type="button" className="btn btn-primary admin-add" onClick={() => setEditingId("new")}>
+              <FiPlus aria-hidden="true" /> {t("Добавить блогера")}
+            </button>
+          )}
+
+          {visible.length === 0 && editingId !== "new" && <p className="admin-empty">{t("Здесь пока пусто.")}</p>}
 
           <div className="admin-list">
             {visible.map((item) =>

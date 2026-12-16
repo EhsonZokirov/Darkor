@@ -201,6 +201,17 @@ export async function adminUpdateBlogger(id, fields, contact) {
   }
 }
 
+// Админ добавляет блогера сам (когда тот обратился лично): без аккаунта, сразу одобрен.
+export async function adminCreateBlogger(fields, contact) {
+  const row = check(
+    await supabase.from("bloggers").insert({ ...fields, status: "approved", user_id: null }).select("id").single()
+  );
+  if (contact) {
+    check(await supabase.from("blogger_contacts").upsert({ blogger_id: row.id, contact }));
+  }
+  return row.id;
+}
+
 // ---------- SMM-специалисты ----------
 
 export async function fetchSmmSpecialists() {
