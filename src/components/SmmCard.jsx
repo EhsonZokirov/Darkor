@@ -1,12 +1,14 @@
+import { useState } from "react";
 import { PLACEHOLDER_IMAGE, formatPrice } from "../lib/format";
 import { useT } from "../i18n/lang";
 
 // Карточка SMM-специалиста.
 function SmmCard({ specialist, onContact }) {
   const t = useT();
+  const [open, setOpen] = useState(false);
 
   return (
-    <article className="smm-pro">
+    <article className={`smm-pro ${open ? "is-open" : ""}`}>
       <img
         className="smm-pro-photo"
         src={specialist.image_url || PLACEHOLDER_IMAGE}
@@ -26,7 +28,19 @@ function SmmCard({ specialist, onContact }) {
           </div>
         )}
 
-        <p className="smm-pro-text">{specialist.description}</p>
+        {specialist.description && (
+          <>
+            <p className="smm-pro-text">{specialist.description}</p>
+            <button
+              type="button"
+              className="smm-pro-more"
+              aria-expanded={open}
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? t("Свернуть") : t("Подробнее")}
+            </button>
+          </>
+        )}
 
         <div className="smm-pro-bottom">
           <div>

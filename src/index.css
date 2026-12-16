@@ -5244,3 +5244,40 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
     transition: opacity 0.2s, visibility 0.2s;
   }
 }
+
+/* SMM-карточки на телефоне: описание скрыто, раскрывается по «Подробнее» */
+.smm-pro-more { display: none; }
+
+@media (max-width: 640px) {
+  .smm-pro-text {
+    display: none;
+    flex: none;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+    animation: smmTextIn 0.25s ease;
+  }
+
+  .smm-pro.is-open .smm-pro-text { display: block; }
+
+  .smm-pro-more {
+    display: block;
+    align-self: flex-start;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--accent-2);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+@keyframes smmTextIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smm-pro-text { animation: none !important; }
+}
