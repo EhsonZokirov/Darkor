@@ -28,7 +28,7 @@ function Field({ id, label, error, children }) {
 }
 
 // Анкета SMM-специалиста (заполняет сам специалист; уходит на проверку).
-function SmmApplicationForm({ item, ownerId, onSave, onSaved, submitLabel }) {
+function SmmApplicationForm({ item, ownerId, onSave, onSaved, onCancel, submitLabel }) {
   const t = useT();
   const [form, setForm] = useState({
     name: item?.name || "",
@@ -176,6 +176,11 @@ function SmmApplicationForm({ item, ownerId, onSave, onSaved, submitLabel }) {
         <button type="submit" className="add-blogger-button" disabled={saving}>
           {saving ? t("Сохраняем...") : submitLabel || t("Сохранить")}
         </button>
+        {onCancel && (
+          <button type="button" className="btn btn-ghost" disabled={saving} onClick={onCancel}>
+            {t("Отмена")}
+          </button>
+        )}
       </div>
     </form>
   );

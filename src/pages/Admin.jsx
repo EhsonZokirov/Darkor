@@ -471,7 +471,7 @@ function Admin() {
       {data.loaded && tab === "smm" && (
         <>
           <h3 className="admin-subtitle">{t("Заявки SMM-специалистов")}</h3>
-          <SmmApplicationsAdmin onWrite={writeTo} />
+          <SmmApplicationsAdmin adminId={user.id} onWrite={writeTo} />
           <h3 className="admin-subtitle">{t("Карточки, добавленные админом")}</h3>
         <div className="admin-list">
           {smmEditing === "new" ? (

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { FiMail, FiTrash2 } from "react-icons/fi";
-import { adminDeleteSmmApplication, adminListSmmApplications, adminSetSmmApplicationStatus } from "../lib/api";
+import { FiEdit2, FiMail, FiTrash2 } from "react-icons/fi";
+import { adminDeleteSmmApplication, adminListSmmApplications, adminSetSmmApplicationStatus, saveMySmmApplication } from "../lib/api";
+import SmmApplicationForm from "./SmmApplicationForm";
 import { ADMIN_CHANGED } from "../hooks/useAdminBadge";
 import { useT } from "../i18n/lang";
 
@@ -13,12 +14,13 @@ const FILTERS = [
 ];
 
 // Заявки SMM-специалистов в админке: модерация и удаление.
-function SmmApplicationsAdmin({ onWrite }) {
+function SmmApplicationsAdmin({ adminId, onWrite }) {
   const t = useT();
   const [state, setState] = useState({ loaded: false, error: "", list: [] });
   const [filter, setFilter] = useState("pending");
   const [busy, setBusy] = useState(null);
   const [open, setOpen] = useState(null);
+  const [editing, setEditing] = useState(null);
 
   const load = useCallback(async () => {
     try {
@@ -80,7 +82,22 @@ function SmmApplicationsAdmin({ onWrite }) {
       <div className="admin-list vg-admin">
         {visible.length === 0 && <p className="admin-empty">{t("Здесь пока пусто.")}</p>}
 
-        {visible.map((item) => (
+        {visible.map((item) =>
+          editing === item.id ? (
+            <article className="admin-item card-surface editing" key={item.id}>
+              <SmmApplicationForm
+                item={item}
+                ownerId={adminId}
+                onSave={(fields, contact) => saveMySmmApplication(item.user_id, item.id, fields, contact)}
+                onSaved={async () => {
+                  setEditing(null);
+                  await load();
+                }}
+                onCancel={() => setEditing(null)}
+                submitLabel={t("Сохранить изменения")}
+              />
+            </article>
+          ) : (
             <article className="admin-item card-surface vg-admin-item" key={item.id} data-vg-id={item.id}>
               {item.image_url && <img src={item.image_url} alt={item.name} />}
 
@@ -113,6 +130,9 @@ function SmmApplicationsAdmin({ onWrite }) {
                       <FiMail aria-hidden="true" /> {t("Написать")}
                     </button>
                   )}
+                  <button type="button" className="btn btn-ghost" onClick={() => setEditing(item.id)}>
+                    <FiEdit2 aria-hidden="true" /> {t("Редактировать")}
+                  </button>
                   {item.status !== "approved" && (
                     <button type="button" className="btn btn-primary" disabled={busy === item.id} onClick={() => run(item.id, () => adminSetSmmApplicationStatus(item.id, "approved"))}>
                       {t("Одобрить")}
@@ -138,7 +158,8 @@ function SmmApplicationsAdmin({ onWrite }) {
                 </div>
               </div>
             </article>
-        ))}
+          )
+        )}
       </div>
     </>
   );
