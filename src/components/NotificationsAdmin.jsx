@@ -38,7 +38,8 @@ function NotificationsAdmin({ compose, onClearCompose }) {
   }, []);
 
   useEffect(() => {
-    load();
+    const first = setTimeout(load, 0);
+    return () => clearTimeout(first);
   }, [load]);
 
   // Сколько человек получит рассылку.

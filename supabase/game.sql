@@ -84,6 +84,8 @@ declare
   uid uuid := auth.uid();
   run public.game_runs;
   elapsed numeric;
+  t numeric; -- время, за которое засчитываем очки
+  max_dist numeric;
   total integer;
   clean text;
   prev public.game_scores;
@@ -113,12 +115,19 @@ begin
     return jsonb_build_object('accepted', false, 'reason', 'short');
   end if;
 
+  -- Очки засчитываем не больше чем за 30 минут: иначе можно открыть забег, подождать сутки
+  -- и прислать миллионы. 3 секунды — запас на задержку сети.
+  t := least(elapsed, 1800) + 3;
+  -- Путь считаем по формуле самой игры: старт 280, +9 в секунду, максимум 640 (достигается за 40 с);
+  -- 40 единиц пути = 1 очко. Меняете SPEED в src/game/constants.js — поменяйте и здесь.
+  max_dist := (case when t < 40 then 280 * t + 4.5 * t * t else 18400 + 640 * (t - 40) end) / 40;
+
   if p_dist_score is null or p_bonus_score is null or p_coins is null
      or p_dist_score < 0 or p_bonus_score < 0 or p_coins < 0
-     -- путь: не быстрее максимальной скорости игры (≈16 очков в секунду) + запас на задержку сети
-     or p_dist_score > (elapsed + 3) * 17
-     -- бонусы: не чаще 4 штук в секунду, каждый стоит не больше 20 очков
-     or p_coins > (elapsed + 3) * 4 + 6
+     or p_dist_score > max_dist
+     -- бонусы: игра выдаёт не больше ~4 штук и ~27 очков в секунду, каждый стоит не больше 20
+     or p_coins > t * 4 + 6
+     or p_bonus_score > t * 28 + 60
      or p_bonus_score > p_coins * 20 then
     return jsonb_build_object('accepted', false, 'reason', 'implausible');
   end if;

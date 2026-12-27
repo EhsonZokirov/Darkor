@@ -119,12 +119,13 @@ function SmmEditor({ item, adminId, onCancel, onSaved }) {
         specialty: form.specialty.trim(),
         services: toList(form.services),
         price: form.price.trim() ? Math.min(Number(form.price), 100000000) : 0,
-        instagram: form.instagram.trim(),
-        telegram: form.telegram.trim(),
-        contact: form.contact.trim(),
         description: form.description.trim(),
         image_url: imageUrl,
         published: form.published,
+      }, {
+        instagram: form.instagram.trim(),
+        telegram: form.telegram.trim(),
+        contact: form.contact.trim(),
       });
       await onSaved();
     } catch (error) {

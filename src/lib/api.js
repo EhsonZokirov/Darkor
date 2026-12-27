@@ -70,7 +70,8 @@ export async function fetchMyBlogger(userId) {
 
 export async function uploadAvatar(userId, file) {
   const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const path = `${userId}/${Date.now()}.${ext || "jpg"}`;
+  // Случайное имя: ссылку на фото ещё не проверенной анкеты нельзя угадать.
+  const path = `${userId}/${crypto.randomUUID()}.${ext || "jpg"}`;
 
   const { error } = await supabase.storage
     .from("avatars")
@@ -218,7 +219,7 @@ export async function fetchSmmSpecialists() {
   const own = check(
     await supabase
       .from("smm_specialists")
-      .select("*")
+      .select("id, name, city, specialty, services, price, description, image_url")
       .eq("published", true)
       .order("created_at", { ascending: true })
       .order("id", { ascending: true })
@@ -251,18 +252,43 @@ export async function fetchSmmSpecialists() {
   return [...own, ...applied];
 }
 
+// Контакты специалистов лежат в отдельной таблице, которую читает только админ.
 export async function adminListSmm() {
-  return check(
-    await supabase.from("smm_specialists").select("*").order("created_at", { ascending: false })
-  );
+  const list = (columns) =>
+    supabase.from("smm_specialists").select(columns).order("created_at", { ascending: false });
+
+  const result = await list("*, smm_specialist_contacts(instagram, telegram, contact)");
+  // Пока supabase/security_fixes.sql не выполнен, таблицы контактов нет — показываем список как раньше.
+  if (result.error) return check(await list("*"));
+
+  return result.data.map(({ smm_specialist_contacts: contacts, ...row }) => ({
+    ...row,
+    ...(Array.isArray(contacts) ? contacts[0] : contacts),
+  }));
 }
 
 // id === null — создать нового специалиста, иначе обновить существующего.
-export async function adminSaveSmm(id, fields) {
+// contacts = { instagram, telegram, contact }; без него контакты не меняются.
+export async function adminSaveSmm(id, fields, contacts) {
+  let savedId = id;
   if (id) {
     check(await supabase.from("smm_specialists").update(fields).eq("id", id));
   } else {
-    check(await supabase.from("smm_specialists").insert(fields));
+    savedId = check(await supabase.from("smm_specialists").insert(fields).select("id").single()).id;
+  }
+  if (!contacts) return;
+
+  const { error } = await supabase
+    .from("smm_specialist_contacts")
+    .upsert({ specialist_id: savedId, ...contacts });
+  if (error) {
+    // Новую карточку без контактов не оставляем: иначе повторное сохранение создаст вторую.
+    if (!id) await supabase.from("smm_specialists").delete().eq("id", savedId);
+    throw new Error(
+      /smm_specialist_contacts/.test(error.message)
+        ? "Контакты не сохранены: выполните в Supabase файл supabase/security_fixes.sql"
+        : error.message
+    );
   }
 }
 

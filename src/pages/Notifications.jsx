@@ -32,8 +32,9 @@ function Notifications() {
   }, []);
 
   useEffect(() => {
-    if (!BACKEND_ENABLED || !user) return;
-    load();
+    if (!BACKEND_ENABLED || !user) return undefined;
+    const first = setTimeout(load, 0);
+    return () => clearTimeout(first);
   }, [user, load]);
 
   async function read(ids) {
