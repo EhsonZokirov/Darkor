@@ -1,5 +1,5 @@
 // Supabase Edge Function: присылает в Telegram уведомление о новой заявке,
-// сообщении или анкете блогера. Её вызывает Database Webhook (см. README).
+// сообщении или анкете (блогеры, видеографы, SMM, AI, актёры и модели). Её вызывает Database Webhook (см. README).
 //
 // Секреты (Project Settings → Edge Functions → Secrets):
 //   TELEGRAM_BOT_TOKEN  — токен бота от @BotFather
@@ -14,7 +14,24 @@ const SECRET = Deno.env.get("WEBHOOK_SECRET");
 const esc = (value: unknown) =>
   String(value ?? "—").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 
+// Таблицы с анкетами на модерации → как назвать анкету в сообщении
+const PROFILES: Record<string, string> = {
+  bloggers: "Анкета блогера",
+  videographers: "Анкета видеографа",
+  smm_applications: "Заявка SMM-специалиста",
+  ai_specialists: "Анкета AI-специалиста",
+  actors: "Анкета актёра или модели",
+};
+
 function buildText(table: string, row: Record<string, unknown>): string | null {
+  if (Object.hasOwn(PROFILES, table)) {
+    return (
+      `🆕 <b>${PROFILES[table]} на проверке</b>\n` +
+      `${esc(row.name)} · ${esc(row.city)} · ${esc(row.category ?? row.specialty)}\n` +
+      `Откройте /admin, чтобы одобрить.`
+    );
+  }
+
   switch (table) {
     case "ad_requests":
       return (
@@ -26,11 +43,6 @@ function buildText(table: string, row: Record<string, unknown>): string | null {
       return (
         `✉️ <b>Новое сообщение с сайта</b>\nИмя: ${esc(row.name)}\n` +
         `Контакт: ${esc(row.contact)}\n\n${esc(row.message)}`
-      );
-    case "bloggers":
-      return (
-        `🆕 <b>Анкета блогера на проверке</b>\n${esc(row.name)} · ${esc(row.city)} · ${esc(row.category)}\n` +
-        `Откройте /admin, чтобы одобрить.`
       );
     default:
       return null;
@@ -48,7 +60,7 @@ Deno.serve(async (req) => {
     return new Response("ignored", { status: 200 });
   }
   // Для анкет уведомляем только о новых, ожидающих проверки
-  if (payload.table === "bloggers" && payload.record.status !== "pending") {
+  if (Object.hasOwn(PROFILES, payload.table) && payload.record.status !== "pending") {
     return new Response("ignored", { status: 200 });
   }
 
