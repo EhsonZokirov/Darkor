@@ -5282,3 +5282,117 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 @media (prefers-reduced-motion: reduce) {
   .smm-pro-text { animation: none !important; }
 }
+
+/* Главная: ряд фото блогеров, одно раскрывается по нажатию */
+.faces { padding-bottom: 0; }
+
+.faces-row {
+  --h: clamp(320px, 40vw, 480px);
+  --open: 3.6; /* во сколько раз раскрытое фото шире остальных */
+  display: flex;
+  gap: clamp(8px, 1.2vw, 16px);
+  height: var(--h);
+  list-style: none;
+  user-select: none;
+}
+
+.face {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: clamp(16px, 2.4vw, 32px);
+  background: var(--surface-2);
+  transition: flex-grow 0.7s var(--ease);
+}
+
+.face.is-open { flex-grow: var(--open); }
+
+/* Пружина: кривые elastic.out, посчитанные по точкам. Старые браузеры берут плавный вариант выше. */
+@supports (transition-timing-function: linear(0, 1)) {
+  .face { transition: flex-grow 2s linear(0, 0.188, 0.388, 0.58, 0.75, 0.891, 1, 1.077, 1.125, 1.149, 1.153, 1.144, 1.125, 1.102, 1.077, 1.053, 1.031, 1.014, 1, 0.99, 0.984, 0.981, 0.981, 0.982, 0.984, 0.987, 0.99, 0.993, 0.996, 0.998, 1, 1.001, 1.002, 1.002, 1.002, 1.002, 1.002, 1.002, 1.001, 1.001, 1); }
+  .face.is-open { transition: flex-grow 2.4s linear(0, 0.163, 0.392, 0.646, 0.891, 1.097, 1.25, 1.341, 1.373, 1.354, 1.296, 1.215, 1.125, 1.039, 0.966, 0.912, 0.879, 0.868, 0.875, 0.895, 0.924, 0.956, 0.986, 1.012, 1.031, 1.043, 1.047, 1.044, 1.037, 1.027, 1.016, 1.005, 0.996, 0.989, 0.985, 0.984, 0.984, 0.987, 0.99, 0.994, 0.998, 1.002, 1.004, 1.005, 1.006, 1.006, 1.005, 1.003, 1.002, 1.001, 0.999, 0.999, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 1, 1, 1); }
+}
+
+.face-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+/* Ширина фото постоянная: при раскрытии меняется только «окно», лицо не прыгает. */
+.face-photo img {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--h) * 1.28);
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  transform: translateX(-50%);
+  filter: saturate(0.75) brightness(0.82);
+  transition: filter 0.4s ease;
+}
+
+.face-photo:hover img,
+.face.is-open img { filter: none; }
+
+.face-photo:focus-visible {
+  outline: 3px solid var(--accent-2);
+  outline-offset: -3px;
+}
+
+.face-info {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  padding: 72px clamp(14px, 2vw, 26px) clamp(14px, 2vw, 24px);
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
+  color: #fff;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+
+.face.is-open .face-info {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.4s ease 0.2s;
+}
+
+.face-info strong {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(15px, 2vw, 24px);
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+
+.face-info span { font-size: 14px; opacity: 0.8; }
+
+.face-info a {
+  margin-top: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+
+.face-info a:hover { text-decoration: underline; }
+
+@media (max-width: 560px) {
+  .faces-row { --open: 6; }
+  .face:nth-child(n + 5) { display: none; }
+}
