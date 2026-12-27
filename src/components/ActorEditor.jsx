@@ -114,7 +114,7 @@ function ActorEditor({ item, ownerId, mode = "owner", onSave, onSaved, onCancel,
     else if (looksLikeAccount(form.city)) found.city = "Без ссылок и @";
     if (form.specialty.trim().length < 2 || form.specialty.trim().length > 120) found.specialty = "Укажите специализацию (от 2 до 120 символов)";
     else if (looksLikeAccount(form.specialty)) found.specialty = "Без ссылок и @";
-    if (form.age.trim() && !(/^\d+$/.test(form.age.trim()) && Number(form.age) >= 5 && Number(form.age) <= 99)) found.age = "Возраст от 5 до 99";
+    if (form.age.trim() && !(/^\d+$/.test(form.age.trim()) && Number(form.age) >= 18 && Number(form.age) <= 99)) found.age = "Возраст от 18 до 99";
     if (form.height.trim() && !(/^\d+$/.test(form.height.trim()) && Number(form.height) >= 80 && Number(form.height) <= 250)) found.height = "Рост в см, от 80 до 250";
     if (form.experience.trim().length > 300) found.experience = "Не длиннее 300 символов";
     else if (hasLink(form.experience)) found.experience = "Без ссылок";
