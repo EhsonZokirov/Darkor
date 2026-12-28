@@ -5283,7 +5283,7 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
   .smm-pro-text { animation: none !important; }
 }
 
-/* Главная: ряд фото блогеров, одно раскрывается по нажатию */
+/* Главная: ряд фото блогеров, одно раскрывается при наведении или касании */
 .faces { padding-bottom: 0; }
 
 .faces-row {
@@ -5314,19 +5314,14 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
   .face.is-open { transition: flex-grow 2.4s linear(0, 0.163, 0.392, 0.646, 0.891, 1.097, 1.25, 1.341, 1.373, 1.354, 1.296, 1.215, 1.125, 1.039, 0.966, 0.912, 0.879, 0.868, 0.875, 0.895, 0.924, 0.956, 0.986, 1.012, 1.031, 1.043, 1.047, 1.044, 1.037, 1.027, 1.016, 1.005, 0.996, 0.989, 0.985, 0.984, 0.984, 0.987, 0.99, 0.994, 0.998, 1.002, 1.004, 1.005, 1.006, 1.006, 1.005, 1.003, 1.002, 1.001, 0.999, 0.999, 0.998, 0.998, 0.998, 0.998, 0.999, 0.999, 1, 1, 1); }
 }
 
-.face-photo {
+.face-link {
   position: absolute;
   inset: 0;
-  width: 100%;
-  padding: 0;
-  border: 0;
   border-radius: inherit;
-  background: none;
-  cursor: pointer;
 }
 
 /* Ширина фото постоянная: при раскрытии меняется только «окно», лицо не прыгает. */
-.face-photo img {
+.face-link img {
   position: absolute;
   top: 0;
   left: 50%;
@@ -5340,10 +5335,9 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
   transition: filter 0.4s ease;
 }
 
-.face-photo:hover img,
 .face.is-open img { filter: none; }
 
-.face-photo:focus-visible {
+.face-link:focus-visible {
   outline: 3px solid var(--accent-2);
   outline-offset: -3px;
 }
@@ -5359,14 +5353,11 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
   color: #fff;
   white-space: nowrap;
   opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0s 0.2s;
+  transition: opacity 0.2s ease;
 }
 
 .face.is-open .face-info {
   opacity: 1;
-  visibility: visible;
   transition: opacity 0.4s ease 0.2s;
 }
 
@@ -5382,15 +5373,15 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 
 .face-info span { font-size: 14px; opacity: 0.8; }
 
-.face-info a {
+.face-info .face-go {
   margin-top: 8px;
   padding: 6px 0;
   font-size: 14px;
   font-weight: 700;
-  pointer-events: auto;
+  opacity: 1;
 }
 
-.face-info a:hover { text-decoration: underline; }
+.face-link:hover .face-go { text-decoration: underline; }
 
 @media (max-width: 560px) {
   .faces-row { --open: 6; }

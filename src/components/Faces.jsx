@@ -7,7 +7,9 @@ import { useT } from "../i18n/lang";
 
 const COUNT = 5; // на телефоне показываются первые 4 (см. .face в index.css)
 
-// Ряд фото блогеров: по нажатию одно пружинисто раскрывается, остальные сжимаются.
+// Ряд фото блогеров: одно пружинисто раскрывается, остальные сжимаются.
+// Мышь — раскрывает при наведении, клик ведёт в профиль. Телефон — первое касание
+// раскрывает, второе ведёт в профиль. Клавиатура — раскрывает при переходе по Tab.
 // Идея: codepen.io/supah/pen/rNKraQJ, пружина сделана на CSS без библиотек.
 function Faces() {
   const t = useT();
@@ -35,20 +37,25 @@ function Faces() {
           const active = open === index;
           return (
             <li key={blogger.id} className={`face ${active ? "is-open" : ""}`}>
-              <button
-                type="button"
-                className="face-photo"
-                aria-expanded={active}
-                aria-label={blogger.name}
-                onClick={() => setOpen(active ? -1 : index)}
+              <Link
+                to={`/blogger/${blogger.id}`}
+                className="face-link"
+                draggable="false"
+                onPointerEnter={(event) => event.pointerType === "mouse" && setOpen(index)}
+                onFocus={(event) => event.target.matches(":focus-visible") && setOpen(index)}
+                onClick={(event) => {
+                  if (active) return; // раскрытое фото ведёт в профиль
+                  event.preventDefault();
+                  setOpen(index);
+                }}
               >
-                <img src={blogger.image} alt="" loading="lazy" draggable="false" />
-              </button>
-              <div className="face-info">
-                <strong>{blogger.name}</strong>
-                <span>{t(blogger.category)}</span>
-                <Link to={`/blogger/${blogger.id}`}>{t("Открыть профиль")} →</Link>
-              </div>
+                <img src={blogger.image} alt={blogger.name} loading="lazy" draggable="false" />
+                <span className="face-info" aria-hidden="true">
+                  <strong>{blogger.name}</strong>
+                  <span>{t(blogger.category)}</span>
+                  <span className="face-go">{t("Открыть профиль")} →</span>
+                </span>
+              </Link>
             </li>
           );
         })}
