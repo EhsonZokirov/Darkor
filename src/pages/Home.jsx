@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Hero from "../components/Hero";
 import Marquee from "../components/Marquee";
+import Faces from "../components/Faces";
 import Directions from "../components/Directions";
 import SponsorBanner from "../components/SponsorBanner";
 import Reveal from "../components/Reveal";
@@ -12,6 +13,7 @@ function Home() {
     <>
       <Hero />
       <Marquee />
+      <Faces />
       <Directions />
       <SponsorBanner />
 
