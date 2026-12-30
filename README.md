@@ -100,20 +100,16 @@ npm run lint     # проверка кода
 
 ### 4. Telegram-уведомления о новых заявках
 
-Код готов: `supabase/functions/notify-telegram/index.ts`.
+Бот присылает каждую заявку на рекламу, сообщение с сайта и анкету, которая ждёт проверки.
 
-1. В Telegram найдите **@BotFather**, команда `/newbot`, получите токен. Напишите своему боту любое сообщение.
-2. Узнайте свой chat id (например, через бота **@userinfobot**).
-3. Установите [Supabase CLI](https://supabase.com/docs/guides/cli) и выполните:
-   ```bash
-   supabase login
-   supabase link --project-ref ВАШ-REF
-   supabase secrets set TELEGRAM_BOT_TOKEN=... TELEGRAM_CHAT_ID=... WEBHOOK_SECRET=длинная-случайная-строка
-   supabase functions deploy notify-telegram --no-verify-jwt
-   ```
-4. Supabase → **Database → Webhooks → Create a new hook**: таблица `ad_requests`, событие **Insert**, тип **Supabase Edge Functions**, функция `notify-telegram`, в заголовки добавьте `x-webhook-secret` со значением из шага 3. Повторите для `messages`, `bloggers`, `videographers`, `smm_applications`, `ai_specialists` и `actors`.
+1. Supabase → SQL Editor: вставьте весь файл `supabase/telegram.sql` и нажмите Run (один раз, после `security_fixes.sql`).
+2. В Telegram напишите **@BotFather** команду `/newbot` и получите токен. Откройте своего бота и нажмите **Start**.
+3. Узнайте свой ID у бота **@userinfobot**. Каждый получатель тоже должен нажать **Start** у вашего бота.
+4. На сайте откройте **Админ → Telegram**, вставьте токен и ID, нажмите «Сохранить и проверить». Придёт пробное сообщение.
 
-Если функция уже была установлена раньше, выполните `supabase functions deploy notify-telegram --no-verify-jwt` ещё раз и добавьте недостающие вебхуки.
+Токен хранится в закрытой таблице `telegram_settings`, через сайт его прочитать нельзя. Не публикуйте его и не вставляйте в код. Если токен попал к чужим, отправьте @BotFather команду `/revoke` и сохраните в админке новый.
+
+Адрес сайта для кнопки «Открыть в админке» задан в `telegram_send` (`supabase/telegram.sql`): поменяйте его, если подключите свой домен.
 
 ### 5. Свой домен
 

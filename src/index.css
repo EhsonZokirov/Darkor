@@ -5387,3 +5387,10 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
   .faces-row { --open: 6; }
   .face:nth-child(n + 5) { display: none; }
 }
+
+/* Админка: шаги подключения Telegram */
+.telegram-steps {
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.7;
+}
