@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { FaGamepad } from "react-icons/fa";
 import { FiBell, FiChevronDown } from "react-icons/fi";
 import Logo from "./Logo";
+import GlassLens from "./GlassLens";
 import { useAuth } from "../context/auth";
 import { useLang } from "../i18n/lang";
 import ThemeToggle from "./ThemeToggle";
@@ -81,7 +82,47 @@ function LangMenu({ lang, setLang }) {
   );
 }
 
+// Стеклянная «капля» под пунктом меню: стоит на текущей странице, перетекает к наведённому.
+function useNavDrop() {
+  const main = useRef(null);
+  const drop = useRef(null);
+  const hovered = useRef(null);
+  useLocation(); // после перехода на другую страницу каплю нужно переставить
+
+  const place = () => {
+    if (!main.current || !drop.current) return;
+    const link = hovered.current || main.current.querySelector("a.active");
+    const { style } = drop.current;
+    if (link) {
+      // из невидимого состояния капля появляется сразу на месте, а не прилетает
+      drop.current.classList.toggle("is-still", style.opacity !== "1");
+      style.width = `${link.offsetWidth}px`;
+      style.transform = `translateX(${link.offsetLeft}px)`;
+    }
+    style.opacity = link ? "1" : "0";
+  };
+
+  useLayoutEffect(place);
+
+  useEffect(() => {
+    const observer = new ResizeObserver(place);
+    observer.observe(main.current);
+    return () => observer.disconnect();
+  }, []);
+
+  const hover = (event) => {
+    if (event.pointerType !== "mouse") return;
+    const link = event.type === "pointerleave" ? null : event.target.closest("a");
+    if (event.type !== "pointerleave" && !link) return;
+    hovered.current = link;
+    place();
+  };
+
+  return [main, drop, hover];
+}
+
 function Navbar() {
+  const [mainRef, dropRef, moveDrop] = useNavDrop();
   const { lang, setLang, t } = useLang();
   const { user, role, signOut } = useAuth();
   const [open, setOpen] = useState(false);
@@ -121,6 +162,7 @@ function Navbar() {
       className={`navbar ${scrolled ? "scrolled" : ""} ${open ? "open" : ""}`}
     >
       <div className="navbar-inner">
+        <GlassLens />
         <Link
           to="/"
           className="navbar-logo"
@@ -131,7 +173,7 @@ function Navbar() {
         </Link>
 
         <nav className="nav-links" id="main-nav" aria-label={t("Основное меню")}>
-          <div className="nav-main">
+          <div className="nav-main" ref={mainRef} onPointerOver={moveDrop} onPointerLeave={moveDrop}>
             {LINKS.map((link) => (
               <NavLink
                 key={link.to}
@@ -171,6 +213,8 @@ function Navbar() {
                 {t("Кабинет")}
               </NavLink>
             )}
+
+            <span className="nav-drop" ref={dropRef} aria-hidden="true" />
           </div>
 
           <div className="nav-actions">
