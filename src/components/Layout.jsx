@@ -5,7 +5,7 @@ import Footer from "./Footer";
 import SponsorBanner from "./SponsorBanner";
 import Ornament from "./Ornament";
 
-// Общая «обёртка»: меню сверху и футер снизу на каждой странице.
+// Общая «обёртка»: меню сверху и футер снизу. На странице игры футера нет: она занимает ровно один экран.
 function Layout() {
   const { pathname } = useLocation();
 
@@ -22,7 +22,7 @@ function Layout() {
       {/* Реклама партнёра на всех страницах. На главной она стоит внутри страницы. */}
       {pathname !== "/" && pathname !== "/admin" && pathname !== "/game" && <SponsorBanner compact />}
 
-      <Footer />
+      {pathname !== "/game" && <Footer />}
     </>
   );
 }

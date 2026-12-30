@@ -29,19 +29,20 @@ export function loadSprite(character) {
 // Какой кадр показать в данный момент.
 export function pickFrame(state) {
   const p = state.player;
+  if (p.duck) return 7;
   const t = state.time || 0;
   if (!p.grounded) return t - (p.airStart || 0) < 0.08 ? 5 : 6;
   if (p.landed && t - p.landed < 0.1) return 7;
   return 1 + (Math.floor(state.dist / 30) % 4);
 }
 
-// x, y — точка между ступнями. scale — общий масштаб.
-export function drawSprite(ctx, { sprite, frame, x, y, spin = 0, scale = 1, alpha = 1 }) {
+// x, y — точка между ступнями. scale — общий масштаб, squash — сплющивание при приседании (1 — нет).
+export function drawSprite(ctx, { sprite, frame, x, y, spin = 0, scale = 1, squash = 1, alpha = 1 }) {
   const w = sprite.cw / PPU;
   const h = sprite.ch / PPU;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(scale, scale);
+  ctx.scale(scale * (2 - squash) ** 0.5, scale * squash);
   if (spin) {
     ctx.translate(0, -h / 2);
     ctx.rotate(spin);

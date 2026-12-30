@@ -1,135 +1,19 @@
-// Рисует мир: многослойный параллакс ночного Душанбе, землю, препятствия, бонусы, персонажа.
-// Слои один раз рисуются в «плитки» (offscreen canvas), потом только сдвигаются.
-import { WORLD_H, GROUND_Y, PLAYER } from "./constants";
+// Рисует мир: многослойный параллакс Душанбе (scenery.js), землю, препятствия, бонусы, персонажа.
+import { WORLD_H, GROUND_Y, PLAYER, POWERS } from "./constants";
 import { drawCharacter } from "./drawer";
 import { drawSprite, pickFrame } from "./sprites";
 import { createRng } from "./rng";
+import { TILE_W, THEMES, sceneAt, sceneLayers } from "./scenery";
 
-const TILE_W = 960;
 const MIN_W = 400; // уже мир делать нельзя: игроку нужно время на реакцию
 const RED = "#ff2b3a";
 const ORANGE = "#ff7a3d";
-
-const SPECS = [
-  { f: 0.03, key: "mountains" },
-  { f: 0.1, key: "farCity" },
-  { f: 0.24, key: "signs" },
-  { f: 0.5, key: "near" },
-];
-
-function tile(draw) {
-  const c = document.createElement("canvas");
-  c.width = TILE_W;
-  c.height = WORLD_H;
-  const g = c.getContext("2d");
-  draw(g);
-  return c;
-}
-
-function buildTiles() {
-  const rng = createRng(77);
-
-  const mountains = tile((g) => {
-    const base = GROUND_Y - 110;
-    const grad = g.createLinearGradient(0, base - 160, 0, GROUND_Y);
-    grad.addColorStop(0, "#2a1530");
-    grad.addColorStop(1, "#0c0710");
-    g.fillStyle = grad;
-    g.beginPath();
-    g.moveTo(0, GROUND_Y);
-    for (let x = 0; x <= TILE_W; x += 8) {
-      const a = 2 * Math.PI * x / TILE_W;
-      const h =
-        70 * Math.sin(a * 2 + 0.7) + 44 * Math.sin(a * 5 + 2) + 20 * Math.sin(a * 11 + 4) + 90;
-      g.lineTo(x, base - h);
-    }
-    g.lineTo(TILE_W, GROUND_Y);
-    g.fill();
-    g.strokeStyle = "rgba(255,90,100,.22)";
-    g.lineWidth = 1.5;
-    g.beginPath();
-    for (let x = 0; x <= TILE_W; x += 8) {
-      const a = 2 * Math.PI * x / TILE_W;
-      const h =
-        70 * Math.sin(a * 2 + 0.7) + 44 * Math.sin(a * 5 + 2) + 20 * Math.sin(a * 11 + 4) + 90;
-      if (x === 0) g.moveTo(x, base - h);
-      else g.lineTo(x, base - h);
-    }
-    g.stroke();
-  });
-
-  const farCity = tile((g) => {
-    let x = 0;
-    while (x < TILE_W) {
-      const w = rng.range(38, 78);
-      const h = rng.range(50, 150);
-      g.fillStyle = "#150d1c";
-      g.fillRect(x, GROUND_Y - h, w, h);
-      for (let wy = GROUND_Y - h + 8; wy < GROUND_Y - 8; wy += 12) {
-        for (let wx = x + 6; wx < x + w - 6; wx += 10) {
-          if (rng.next() < 0.28) {
-            g.fillStyle = rng.next() < 0.3 ? "rgba(255,70,80,.7)" : "rgba(255,200,140,.55)";
-            g.fillRect(wx, wy, 4, 5);
-          }
-        }
-      }
-      x += w + rng.range(2, 10);
-    }
-  });
-
-  // Крупные дома без вывесок и надписей: только окна.
-  const signs = tile((g) => {
-    const items = [
-      { x: 20, w: 110, h: 210 },
-      { x: 220, w: 150, h: 170 },
-      { x: 470, w: 100, h: 240 },
-      { x: 650, w: 170, h: 190 },
-    ];
-    for (const b of items) {
-      g.fillStyle = "#0f0a15";
-      g.fillRect(b.x, GROUND_Y - b.h, b.w, b.h);
-      g.fillStyle = "#1a1124";
-      g.fillRect(b.x, GROUND_Y - b.h, 5, b.h);
-      for (let wy = GROUND_Y - b.h + 14; wy < GROUND_Y - 20; wy += 18) {
-        for (let wx = b.x + 14; wx < b.x + b.w - 12; wx += 16) {
-          if (rng.next() < 0.35) {
-            g.fillStyle = rng.next() < 0.4 ? "rgba(255,60,70,.65)" : "rgba(255,210,150,.5)";
-            g.fillRect(wx, wy, 6, 8);
-          }
-        }
-      }
-    }
-  });
-
-  const near = tile((g) => {
-    // фонарные столбы с тёплым светом
-    for (let x = 120; x < TILE_W; x += 320) {
-      g.fillStyle = "#07050b";
-      g.fillRect(x, GROUND_Y - 150, 5, 150);
-      g.fillRect(x - 18, GROUND_Y - 152, 40, 5);
-      const glow = g.createRadialGradient(x - 14, GROUND_Y - 140, 2, x - 14, GROUND_Y - 140, 70);
-      glow.addColorStop(0, "rgba(255,140,90,.55)");
-      glow.addColorStop(1, "rgba(255,140,90,0)");
-      g.fillStyle = glow;
-      g.fillRect(x - 90, GROUND_Y - 210, 160, 160);
-    }
-    // красные неоновые полосы на заборе
-    g.fillStyle = "#08060c";
-    g.fillRect(0, GROUND_Y - 34, TILE_W, 34);
-    g.fillStyle = "rgba(255,43,58,.9)";
-    for (let x = 30; x < TILE_W; x += 200) g.fillRect(x, GROUND_Y - 20, 70, 3);
-  });
-
-  return { mountains, farCity, signs, near };
-}
-
-let tilesCache = null;
+const POWER_COLORS = { shield: "#59d0ff", magnet: "#ffd166" };
 
 export function createRenderer(canvas, { reducedMotion = false } = {}) {
   const ctx = canvas.getContext("2d");
   let W = 360;
   let dpr = 1;
-  let tiles = null;
   const stars = [];
   const particles = [];
   let shake = 0;
@@ -150,7 +34,8 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // на больших экранах ограничиваем число пикселей, чтобы игра оставалась плавной
+    dpr = Math.min(2, window.devicePixelRatio || 1, Math.max(1, Math.sqrt(3.2e6 / (w * h))));
     W = Math.max(MIN_W, Math.min(900, Math.round((WORLD_H * w) / h)));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -159,13 +44,6 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     visibleH = canvas.height / scale;
     offY = Math.max(0, visibleH - WORLD_H);
     return W;
-  }
-
-  function ensureTiles() {
-    if (!tiles) {
-      tilesCache ||= buildTiles();
-      tiles = tilesCache;
-    }
   }
 
   function burst(x, y, color, n = 10, power = 160) {
@@ -186,6 +64,11 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
         burst(px, GROUND_Y, "rgba(255,255,255,.5)", 6, 90);
       } else if (e.type === "jump" || e.type === "double") {
         burst(px, GROUND_Y - 4, e.type === "double" ? ORANGE : "rgba(255,255,255,.5)", 5, 80);
+      } else if (e.type === "power") {
+        burst(e.x, GROUND_Y - e.lift, POWER_COLORS[e.kind], 20, 200);
+      } else if (e.type === "shieldBreak") {
+        burst(e.x, GROUND_Y - e.lift, POWER_COLORS.shield, 26, 260);
+        if (!reducedMotion) shake = 0.2;
       } else if (e.type === "crash") {
         burst(e.x, GROUND_Y - e.y - 40, RED, 30, 260);
         if (!reducedMotion) shake = 0.35;
@@ -198,40 +81,82 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     for (let x = off; x < W; x += TILE_W) ctx.drawImage(img, x, 0);
   }
 
-  function drawBackground(dist, now) {
-    const sky = ctx.createLinearGradient(0, -offY, 0, GROUND_Y);
-    sky.addColorStop(0, "#07040d");
-    sky.addColorStop(0.6, "#1b0b1c");
-    sky.addColorStop(1, "#3a1424");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, -offY - 2, W, WORLD_H + offY + 4);
-
-    // звёзды и красная луна
-    for (const s of stars) {
-      const tw = reducedMotion ? 0.7 : 0.5 + 0.5 * Math.sin(now * 2 + s.p);
-      ctx.fillStyle = `rgba(255,255,255,${0.25 + tw * 0.5})`;
-      ctx.fillRect(s.x * W, -offY + s.y * ((GROUND_Y - 200 + offY) / (GROUND_Y - 200)), s.s, s.s);
+  // Рисует одно и то же для текущей сцены и поверх — для следующей, пока она проступает.
+  function eachScene(scene, paint) {
+    paint(scene.a);
+    if (scene.k > 0) {
+      ctx.globalAlpha = scene.k;
+      paint(scene.b);
+      ctx.globalAlpha = 1;
     }
-    const mx = W * 0.78;
-    const glow = ctx.createRadialGradient(mx, 90, 8, mx, 90, 120);
-    glow.addColorStop(0, "rgba(255,70,80,.55)");
-    glow.addColorStop(1, "rgba(255,70,80,0)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(mx - 130, -40, 260, 260);
-    ctx.fillStyle = "#ff5a5f";
-    ctx.beginPath();
-    ctx.arc(mx, 90, 26, 0, Math.PI * 2);
-    ctx.fill();
-
-    for (const s of SPECS) drawLayer(tiles[s.key], s.f, dist);
   }
 
-  function drawGround(dist) {
-    const g = ctx.createLinearGradient(0, GROUND_Y, 0, WORLD_H);
-    g.addColorStop(0, "#1a1220");
-    g.addColorStop(1, "#06040a");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, GROUND_Y, W, WORLD_H - GROUND_Y);
+  const mix = (scene, key) => THEMES[scene.a][key] * (1 - scene.k) + THEMES[scene.b][key] * scene.k;
+
+  function drawSky(name) {
+    const th = THEMES[name];
+    const sky = ctx.createLinearGradient(0, -offY, 0, GROUND_Y);
+    sky.addColorStop(0, th.sky[0]);
+    sky.addColorStop(0.6, th.sky[1]);
+    sky.addColorStop(1, th.sky[2]);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, -offY - 2, W, WORLD_H + offY + 4);
+  }
+
+  // луна или солнце
+  function drawBody(name) {
+    const { x, y, r, color, glow } = THEMES[name].body;
+    const mx = W * x;
+    const halo = ctx.createRadialGradient(mx, y, 8, mx, y, 120);
+    halo.addColorStop(0, `rgba(${glow},.55)`);
+    halo.addColorStop(1, `rgba(${glow},0)`);
+    ctx.fillStyle = halo;
+    ctx.fillRect(mx - 130, y - 130, 260, 260);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(mx, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawBackground(dist, now, scene) {
+    eachScene(scene, drawSky);
+
+    const starry = mix(scene, "stars");
+    if (starry > 0.02) {
+      for (const s of stars) {
+        const tw = reducedMotion ? 0.7 : 0.5 + 0.5 * Math.sin(now * 2 + s.p);
+        ctx.fillStyle = `rgba(255,255,255,${(0.25 + tw * 0.5) * starry})`;
+        ctx.fillRect(s.x * W, -offY + s.y * ((GROUND_Y - 200 + offY) / (GROUND_Y - 200)), s.s, s.s);
+      }
+    }
+    if (scene.k > 0) ctx.globalAlpha = 1 - scene.k;
+    drawBody(scene.a);
+    if (scene.k > 0) {
+      ctx.globalAlpha = scene.k;
+      drawBody(scene.b);
+    }
+    ctx.globalAlpha = 1;
+
+    const from = sceneLayers(scene.a);
+    const to = sceneLayers(scene.b); // готовим заранее, чтобы в момент перехода не было рывка
+    from.forEach((layer, i) => {
+      drawLayer(layer.img, layer.f, dist);
+      if (scene.k > 0) {
+        ctx.globalAlpha = scene.k;
+        drawLayer(to[i].img, layer.f, dist);
+        ctx.globalAlpha = 1;
+      }
+    });
+  }
+
+  function drawGround(dist, scene) {
+    eachScene(scene, (name) => {
+      const g = ctx.createLinearGradient(0, GROUND_Y, 0, WORLD_H);
+      g.addColorStop(0, THEMES[name].ground[0]);
+      g.addColorStop(1, THEMES[name].ground[1]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, GROUND_Y, W, WORLD_H - GROUND_Y);
+    });
     ctx.fillStyle = RED;
     ctx.fillRect(0, GROUND_Y, W, 3);
     ctx.fillStyle = "rgba(255,43,58,.18)";
@@ -243,8 +168,245 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     for (let x = off; x < W; x += gap) ctx.fillRect(x, GROUND_Y + 46, 56, 4);
   }
 
+  // Дрон с посылкой: низ посылки — нижняя граница препятствия.
+  function drawDrone(o, now) {
+    const w = o.w;
+    const sway = reducedMotion ? 0 : Math.sin(now * 4 + o.id) * 2;
+    const top = -(o.lift + o.h);
+    const boxTop = -(o.lift + 46);
+    ctx.save();
+    ctx.translate(o.x, GROUND_Y);
+    ctx.lineCap = "round";
+    // стропы
+    ctx.strokeStyle = "rgba(255,255,255,.55)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(w / 2 - 10 + sway, top + 24);
+    ctx.lineTo(5, boxTop);
+    ctx.moveTo(w / 2 + 10 + sway, top + 24);
+    ctx.lineTo(w - 5, boxTop);
+    ctx.stroke();
+    // посылка
+    ctx.shadowColor = RED;
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = "#c98b4b";
+    ctx.strokeStyle = "#ff5a5f";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(1, boxTop, w - 2, 46, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#e9c188";
+    ctx.fillRect(w / 2 - 5, boxTop + 1, 10, 44);
+    ctx.fillStyle = "#7d4f22";
+    ctx.fillRect(7, boxTop + 32, 9, 7);
+    // корпус и винты
+    ctx.translate(sway, 0);
+    ctx.fillStyle = "#e8ecf4";
+    ctx.strokeStyle = "#1a1f2c";
+    ctx.beginPath();
+    ctx.roundRect(w / 2 - 14, top + 10, 28, 15, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.strokeStyle = "#39425a";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-2, top + 12);
+    ctx.lineTo(w + 2, top + 12);
+    ctx.stroke();
+    const blade = reducedMotion ? 15 : 6 + 10 * Math.abs(Math.sin(now * 38));
+    ctx.fillStyle = "rgba(235,240,250,.8)";
+    for (const cx of [-2, w + 2]) {
+      ctx.beginPath();
+      ctx.ellipse(cx, top + 5, blade, 2.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = RED;
+    ctx.beginPath();
+    ctx.arc(w / 2, top + 18, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.translate(-sway, 0);
+    // первые дроны подсказывают, что делать
+    if (o.hint) {
+      const dip = reducedMotion ? 0 : Math.abs(Math.sin(now * 6)) * 5;
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 5;
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "rgba(0,0,0,.8)";
+      ctx.shadowBlur = 6;
+      for (const y of [-o.lift + 12, -o.lift + 25]) {
+        ctx.beginPath();
+        ctx.moveTo(w / 2 - 11, y + dip);
+        ctx.lineTo(w / 2, y + 10 + dip);
+        ctx.lineTo(w / 2 + 11, y + dip);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
+  // Жёлтое такси, стоит на обочине носом к игроку.
+  function drawTaxi(o) {
+    const { w, h } = o;
+    ctx.save();
+    ctx.translate(o.x, GROUND_Y);
+    ctx.lineJoin = "round";
+    ctx.shadowColor = RED;
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = "#f5b91f";
+    ctx.strokeStyle = "#ff5a5f";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(2, -10);
+    ctx.lineTo(3, -25);
+    ctx.quadraticCurveTo(14, -30, 28, -30);
+    ctx.lineTo(40, -h + 7);
+    ctx.lineTo(82, -h + 7);
+    ctx.lineTo(96, -30);
+    ctx.quadraticCurveTo(w - 3, -29, w - 2, -22);
+    ctx.lineTo(w - 2, -10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    // стёкла
+    ctx.fillStyle = "#22304a";
+    ctx.beginPath();
+    ctx.moveTo(33, -30);
+    ctx.lineTo(43, -h + 11);
+    ctx.lineTo(59, -h + 11);
+    ctx.lineTo(59, -30);
+    ctx.closePath();
+    ctx.moveTo(63, -30);
+    ctx.lineTo(63, -h + 11);
+    ctx.lineTo(80, -h + 11);
+    ctx.lineTo(90, -30);
+    ctx.closePath();
+    ctx.fill();
+    // шашечки
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = i % 2 ? "#fff" : "#15151b";
+      ctx.fillRect(26 + i * 5, -22, 5, 4);
+      ctx.fillStyle = i % 2 ? "#15151b" : "#fff";
+      ctx.fillRect(26 + i * 5, -18, 5, 4);
+    }
+    // плафон, фары
+    ctx.fillStyle = "#fff";
+    ctx.beginPath();
+    ctx.roundRect(53, -h, 18, 7, 2);
+    ctx.fill();
+    ctx.fillStyle = "#fff6cf";
+    ctx.fillRect(3, -23, 7, 6);
+    ctx.fillStyle = RED;
+    ctx.fillRect(w - 8, -23, 6, 6);
+    // колёса
+    for (const cx of [25, w - 25]) {
+      ctx.fillStyle = "#0a0a10";
+      ctx.beginPath();
+      ctx.arc(cx, -9, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#aab2c2";
+      ctx.beginPath();
+      ctx.arc(cx, -9, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function shieldPath(r) {
+    ctx.beginPath();
+    ctx.moveTo(0, -r);
+    ctx.quadraticCurveTo(r * 0.55, -r * 0.62, r * 0.85, -r * 0.62);
+    ctx.quadraticCurveTo(r * 0.95, r * 0.45, 0, r);
+    ctx.quadraticCurveTo(-r * 0.95, r * 0.45, -r * 0.85, -r * 0.62);
+    ctx.quadraticCurveTo(-r * 0.55, -r * 0.62, 0, -r);
+    ctx.closePath();
+  }
+
+  // Подкова магнита с центром в начале координат.
+  function magnetIcon(r) {
+    ctx.lineCap = "butt";
+    ctx.lineWidth = r * 0.52;
+    ctx.strokeStyle = RED;
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.6, r * 0.5);
+    ctx.lineTo(-r * 0.6, -r * 0.1);
+    ctx.arc(0, -r * 0.1, r * 0.6, Math.PI, 0);
+    ctx.lineTo(r * 0.6, r * 0.5);
+    ctx.stroke();
+    ctx.strokeStyle = "#fff";
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.6, r * 0.45);
+    ctx.lineTo(-r * 0.6, r * 0.85);
+    ctx.moveTo(r * 0.6, r * 0.45);
+    ctx.lineTo(r * 0.6, r * 0.85);
+    ctx.stroke();
+  }
+
+  // Щит или магнит на дороге: крупнее обычных бонусов и в кольце, чтобы не спутать.
+  function drawPower(b, now) {
+    const color = POWER_COLORS[b.kind];
+    const pulse = reducedMotion ? 0 : Math.sin(now * 6) * 2;
+    ctx.save();
+    ctx.translate(b.x, GROUND_Y - b.lift);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 18;
+    ctx.fillStyle = "rgba(10,6,18,.78)";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 23 + pulse, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    if (b.kind === "shield") {
+      ctx.fillStyle = color;
+      shieldPath(14);
+      ctx.fill();
+    } else magnetIcon(13);
+    ctx.restore();
+  }
+
+  // Действующие усилители вокруг персонажа: пузырь щита и магнит с убывающим кольцом времени.
+  function drawAura(state, px, now) {
+    const feet = GROUND_Y - state.player.y;
+    const tall = state.player.duck ? 60 : 104;
+    if (state.shield) {
+      ctx.save();
+      ctx.strokeStyle = POWER_COLORS.shield;
+      ctx.fillStyle = "rgba(89,208,255,.14)";
+      ctx.shadowColor = POWER_COLORS.shield;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(px, feet - tall / 2, 46, tall / 2 + 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+    const left = (state.magnetUntil || 0) - state.time;
+    if (left > 0 && (left > 1.5 || reducedMotion || Math.sin(now * 20) > -0.3)) {
+      ctx.save();
+      ctx.translate(px, feet - tall - 34);
+      ctx.fillStyle = "rgba(10,6,18,.78)";
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = POWER_COLORS.magnet;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * left) / POWERS.magnetTime);
+      ctx.stroke();
+      magnetIcon(9);
+      ctx.restore();
+    }
+  }
+
   // Препятствия: мусорные баки, контейнеры и бочки.
-  function drawObstacle(o) {
+  function drawObstacle(o, now) {
+    if (o.kind === "drone") return drawDrone(o, now);
+    if (o.kind === "taxi") return drawTaxi(o);
     ctx.save();
     ctx.translate(o.x, GROUND_Y);
     ctx.lineWidth = 2;
@@ -356,12 +518,19 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     ctx.restore();
   }
 
-  function drawPickup(b, now) {
+  function drawPickup(b, now, light) {
     const bob = reducedMotion ? 0 : Math.sin(now * 5 + b.x * 0.05) * 3;
     const x = b.x;
     const y = GROUND_Y - b.lift + bob;
     ctx.save();
     ctx.translate(x, y);
+    // на светлом небе бонусам нужна тёмная подложка
+    if (light > 0.05) {
+      ctx.fillStyle = `rgba(16,10,26,${0.6 * light})`;
+      ctx.beginPath();
+      ctx.arc(0, 0, 19, 0, Math.PI * 2);
+      ctx.fill();
+    }
     const color = { like: RED, follower: ORANGE, view: "#ffffff", diamond: "#ff6a78" }[b.kind];
     ctx.shadowColor = color;
     ctx.shadowBlur = 12;
@@ -427,7 +596,8 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
 
   // state — снимок движка (или похожий объект для превью)
   function draw(state, now, opts = {}) {
-    ensureTiles();
+    // меню и отсчёт всегда ночные, дальше сцена зависит от времени забега
+    const scene = sceneAt(opts.intro ? 0 : state.time);
     const dt = lastNow ? Math.min(0.05, now - lastNow) : 0.016;
     lastNow = now;
     const px = opts.playerX ?? Math.max(70, Math.round(W * PLAYER.x));
@@ -443,11 +613,13 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       ctx.translate((Math.random() - 0.5) * 10 * shake * 3, (Math.random() - 0.5) * 10 * shake * 3);
     }
 
-    drawBackground(state.dist, now);
-    drawGround(state.dist);
+    drawBackground(state.dist, now, scene);
+    drawGround(state.dist, scene);
 
-    for (const b of state.pickups || []) drawPickup(b, now);
-    for (const o of state.obstacles || []) drawObstacle(o);
+    const light = mix(scene, "light");
+    for (const b of state.pickups || []) drawPickup(b, now, light);
+    for (const o of state.obstacles || []) drawObstacle(o, now);
+    for (const b of state.powers || []) drawPower(b, now);
 
     // тень и персонаж
     const p = state.player;
@@ -459,6 +631,10 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
       ctx.fill();
     }
 
+    // после удара в щит персонаж мигает: в это время он неуязвим
+    const blink = !state.over && state.time < (state.safeUntil || 0) && (reducedMotion || Math.sin(now * 30) > 0);
+    if (blink) ctx.globalAlpha = 0.45;
+
     if (sprite && !opts.hidePlayer) {
       drawSprite(ctx, {
         sprite,
@@ -466,6 +642,8 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
         x: px,
         y: GROUND_Y - p.y,
         spin: p.spin,
+        squash: p.duck ? 0.68 : 1,
+        alpha: blink ? 0.45 : 1,
       });
     } else if (skin && !opts.hidePlayer) {
       drawCharacter(ctx, {
@@ -477,8 +655,11 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
         air: !p.grounded,
         spin: p.spin,
         dead: state.over,
+        squash: p.duck ? 0.6 : 1,
       });
     }
+    ctx.globalAlpha = 1;
+    if (!opts.hidePlayer && !state.over) drawAura(state, px, now);
 
     drawParticles(dt);
 
@@ -503,6 +684,15 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     vg.addColorStop(1, "rgba(0,0,0,.55)");
     ctx.fillStyle = vg;
     ctx.fillRect(0, -offY, W, visibleH);
+
+    // днём затемняем верх, чтобы белые цифры счёта читались
+    if (light > 0.05) {
+      const shade = ctx.createLinearGradient(0, -offY, 0, -offY + 110);
+      shade.addColorStop(0, `rgba(10,6,18,${0.62 * light})`);
+      shade.addColorStop(1, "rgba(10,6,18,0)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, -offY, W, 110);
+    }
   }
 
   return {

@@ -60,6 +60,14 @@ export function createSound({ muted = false } = {}) {
         tone({ type: "triangle", from: f, to: f * 1.02, dur: 0.12, vol: 0.1, delay: i * 0.06 })
       );
     },
+    duck: () => tone({ type: "sine", from: 320, to: 170, dur: 0.1, vol: 0.06 }),
+    power: () => {
+      [520, 780, 1040].forEach((f, i) => tone({ type: "triangle", from: f, to: f * 1.2, dur: 0.14, vol: 0.1, delay: i * 0.07 }));
+    },
+    shieldBreak: () => {
+      noise(0.2, 0.1);
+      tone({ type: "triangle", from: 900, to: 220, dur: 0.3, vol: 0.1 });
+    },
     crash: () => {
       noise(0.4, 0.14);
       tone({ type: "sawtooth", from: 180, to: 40, dur: 0.45, vol: 0.1 });

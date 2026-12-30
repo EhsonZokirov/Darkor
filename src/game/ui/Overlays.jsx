@@ -14,7 +14,7 @@ export function Countdown({ value }) {
 export function PauseMenu({ onResume, onChange }) {
   const t = useT();
   return (
-    <div className="game-screen modal" role="dialog" aria-label={t("Пауза")}>
+    <div className="game-screen cover" role="dialog" aria-label={t("Пауза")}>
       <div className="game-panel">
         <h2>{t("ПАУЗА")}</h2>
         <button type="button" className="btn btn-primary" onClick={onResume} autoFocus>{t("ПРОДОЛЖИТЬ")}</button>
@@ -32,47 +32,51 @@ export function GameOver({ result, best, newBest, sync, loggedIn, online, onAgai
   const counts = result.counts;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return (
-    <div className="game-screen modal over" role="dialog" aria-label="Game Over">
+    <div className="game-screen cover over" role="dialog" aria-label="Game Over">
       <div className="game-panel">
         <h2 className="over-title">GAME OVER</h2>
-        <div className="over-score">
-          <strong data-testid="final-score">{result.score}</strong>
-          <span>{t("очков")}</span>
-        </div>
-        {newBest && <div className="over-record">{t("НОВЫЙ РЕКОРД!")}</div>}
+        <div className="over-info">
+          <div className="over-score">
+            <strong data-testid="final-score">{result.score}</strong>
+            <span>{t("очков")}</span>
+          </div>
+          {newBest && <div className="over-record">{t("НОВЫЙ РЕКОРД!")}</div>}
 
-        <div className="over-grid">
-          <div><span>{t("Лучший результат")}</span><b>{best}</b></div>
-          <div><span>{t("Бонусов собрано")}</span><b>{total}</b></div>
-        </div>
-        <div className="over-bonus">
-          {Object.keys(BONUS_ICONS).map((k) => {
-            const Icon = BONUS_ICONS[k];
-            return <span key={k}><Icon /> {counts[k]}</span>;
-          })}
+          <div className="over-grid">
+            <div><span>{t("Лучший результат")}</span><b>{best}</b></div>
+            <div><span>{t("Бонусов собрано")}</span><b>{total}</b></div>
+          </div>
+          <div className="over-bonus">
+            {Object.keys(BONUS_ICONS).map((k) => {
+              const Icon = BONUS_ICONS[k];
+              return <span key={k}><Icon /> {counts[k]}</span>;
+            })}
+          </div>
+
+          <p className="over-sync" data-sync={sync.status}>
+            {sync.status === "saving" && t("Отправляем результат в рейтинг...")}
+            {sync.status === "ok" && (sync.rank ? t("Результат в рейтинге. Ваше место: {n}", { n: sync.rank }) : t("Результат отправлен в рейтинг"))}
+            {sync.status === "low" && t("Результат сохранён, но не выше вашего прошлого рекорда в рейтинге")}
+            {sync.status === "rejected" && t("Результат не принят сервером как слишком быстрый")}
+            {sync.status === "short" && t("Забег слишком короткий для рейтинга. Рекорд сохранён в этом браузере")}
+            {sync.status === "unverified" && t("Забег не удалось подтвердить на сервере. Рекорд сохранён в этом браузере")}
+            {sync.status === "error" && t("Не получилось отправить результат: проверьте интернет")}
+            {sync.status === "local" && online && !loggedIn && (
+              <>
+                {t("Рекорд сохранён в браузере.")} <Link to="/login">{t("Войдите")}</Link> {t("— и результат попадёт в общий рейтинг.")}
+              </>
+            )}
+            {sync.status === "local" && !online && t("Рекорд сохранён в этом браузере")}
+          </p>
         </div>
 
-        <p className="over-sync" data-sync={sync.status}>
-          {sync.status === "saving" && t("Отправляем результат в рейтинг...")}
-          {sync.status === "ok" && (sync.rank ? t("Результат в рейтинге. Ваше место: {n}", { n: sync.rank }) : t("Результат отправлен в рейтинг"))}
-          {sync.status === "low" && t("Результат сохранён, но не выше вашего прошлого рекорда в рейтинге")}
-          {sync.status === "rejected" && t("Результат не принят сервером как слишком быстрый")}
-          {sync.status === "short" && t("Забег слишком короткий для рейтинга. Рекорд сохранён в этом браузере")}
-          {sync.status === "unverified" && t("Забег не удалось подтвердить на сервере. Рекорд сохранён в этом браузере")}
-          {sync.status === "error" && t("Не получилось отправить результат: проверьте интернет")}
-          {sync.status === "local" && online && !loggedIn && (
-            <>
-              {t("Рекорд сохранён в браузере.")} <Link to="/login">{t("Войдите")}</Link> {t("— и результат попадёт в общий рейтинг.")}
-            </>
-          )}
-          {sync.status === "local" && !online && t("Рекорд сохранён в этом браузере")}
-        </p>
-
-        <button type="button" className="btn btn-primary" onClick={onAgain} autoFocus>{t("ИГРАТЬ СНОВА")}</button>
-        <button type="button" className="btn btn-ghost" onClick={onChange}>{t("ВЫБРАТЬ ДРУГОГО БЛОГЕРА")}</button>
-        <div className="over-row">
-          <Link to="/" className="btn btn-ghost">{t("НА ГЛАВНУЮ")}</Link>
-          <button type="button" className="btn btn-ghost" onClick={onBoard}><FaTrophy /> {t("Рейтинг")}</button>
+        <div className="over-actions">
+          <button type="button" className="btn btn-primary" onClick={onAgain} autoFocus>{t("ИГРАТЬ СНОВА")}</button>
+          <button type="button" className="btn btn-ghost" onClick={onChange}>{t("ВЫБРАТЬ ДРУГОГО БЛОГЕРА")}</button>
+          <div className="over-row">
+            <Link to="/" className="btn btn-ghost">{t("НА ГЛАВНУЮ")}</Link>
+            <button type="button" className="btn btn-ghost" onClick={onBoard}><FaTrophy /> {t("Рейтинг")}</button>
+          </div>
         </div>
       </div>
     </div>
@@ -92,7 +96,7 @@ export function Leaderboard({ tab, onTab, local, remote, remoteState, online, us
   const { lang } = useLang();
   const rows = tab === "global" ? remote : local;
   return (
-    <div className="game-screen modal" role="dialog" aria-label={t("Рейтинг")}>
+    <div className="game-screen cover" role="dialog" aria-label={t("Рейтинг")}>
       <div className="game-panel wide">
         <h2><FaTrophy /> {t("РЕЙТИНГ")}</h2>
         <div className="board-tabs" role="tablist">

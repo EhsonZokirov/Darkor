@@ -186,14 +186,17 @@ function Game() {
     soundRef.current?.unlock();
   };
 
-  // Пока идёт игра, страница не должна прокручиваться жестами по игре
+  // Страница игры занимает ровно один экран: прокрутку документа отключаем, пока она открыта
   useEffect(() => {
-    if (screen !== "play" && screen !== "countdown") return;
-    const prev = document.body.style.overscrollBehavior;
-    document.body.style.overscrollBehavior = "none";
-    return () => {
-      document.body.style.overscrollBehavior = prev;
-    };
+    const root = document.documentElement;
+    window.scrollTo(0, 0);
+    root.classList.add("game-lock");
+    return () => root.classList.remove("game-lock");
+  }, []);
+
+  // Экранная клавиатура (поле имени) могла сдвинуть страницу — возвращаем на место
+  useEffect(() => {
+    window.scrollTo(0, 0);
   }, [screen]);
 
   // ---- Старт игры: обратный отсчёт → забег ----
@@ -310,6 +313,7 @@ function Game() {
             muted={muted}
             onPause={() => sessionRef.current?.pause()}
             onToggleSound={toggleSound}
+            onDuck={(on) => sessionRef.current?.duck(on)}
           />
         )}
 

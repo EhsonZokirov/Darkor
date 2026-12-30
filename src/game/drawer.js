@@ -40,13 +40,13 @@ function sneaker(ctx, x, y, skin, tilt) {
 }
 
 export function drawCharacter(ctx, o) {
-  const { face, skin, x, y, phase, air, spin = 0, scale = 1, dead = false } = o;
+  const { face, skin, x, y, phase, air, spin = 0, scale = 1, squash = 1, dead = false } = o;
   const R = 28;
   const tone = skin.skinTone || "#e9b48f";
   const top = skin.top;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(scale, scale);
+  ctx.scale(scale, scale * squash);
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
 

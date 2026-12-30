@@ -2,19 +2,40 @@
    DAVODAVSHIK — стили игры. Внутри игры всегда тёмная тема DARKOR.
 ========================================================= */
 
+/* Страница игры — ровно один экран: без прокрутки и без футера (см. Layout.jsx) */
+html.game-lock, html.game-lock body { overflow: hidden; overscroll-behavior: none; }
+
+/* Телефон боком: меню сайта заняло бы почти половину экрана. Выйти можно кнопкой «На главную». */
+@media (max-height: 430px) and (orientation: landscape) {
+  html.game-lock { --nav-h: 12px; }
+  html.game-lock .navbar { display: none; }
+  html.game-lock .page { padding-top: 10px; }
+}
+
 .game-page {
-  padding: calc(var(--nav-h) + 16px) var(--gutter) 40px;
-  min-height: 100svh;
+  height: calc(100vh - var(--nav-h));
+  height: calc(100dvh - var(--nav-h)); /* учитывает панели мобильного браузера */
+  padding: 8px var(--gutter) 20px;
+  display: flex;
+  justify-content: center;
 }
 
 .game-stage {
+  /* цвета тёмной темы, чтобы кнопки читались и при светлой теме сайта */
+  --text: #f4f4f7;
+  --muted: #a9a9b8;
+  --surface-2: rgba(255, 255, 255, 0.1);
+  --border-2: rgba(255, 255, 255, 0.22);
+  --hover-bg-soft: rgba(255, 255, 255, 0.16);
+  --shine: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -8px 16px -12px rgba(255, 255, 255, 0.18);
+  color-scheme: dark;
   --g-red: #ff2b3a;
   position: relative;
-  width: min(100%, 980px);
-  margin: 0 auto;
-  aspect-ratio: 16 / 10;
-  max-height: calc(100svh - var(--nav-h) - 32px);
-  min-height: 520px;
+  height: 100%;
+  /* шире 1.85:1 нельзя: иначе дорога уходит за нижний край */
+  width: min(100%, 1400px, (100vh - var(--nav-h) - 28px) * 1.85);
+  width: min(100%, 1400px, (100dvh - var(--nav-h) - 28px) * 1.85);
+  container: stage / size; /* экраны внутри подстраиваются под размер поля */
   border-radius: 24px;
   overflow: hidden;
   background: #07040d;
@@ -42,15 +63,9 @@
   cursor: pointer;
 }
 
-/* Телефон в вертикальной ориентации: высокое поле */
-@media (max-width: 700px), (orientation: portrait) and (max-width: 900px) {
-  .game-page { padding: calc(var(--nav-h) + 8px) 10px 24px; }
-  .game-stage {
-    aspect-ratio: 9 / 15;
-    min-height: 0;
-    max-height: none;
-    border-radius: 18px;
-  }
+@media (max-width: 700px), (max-height: 560px) {
+  .game-page { padding: 2px 10px max(10px, env(safe-area-inset-bottom)); }
+  .game-stage { border-radius: 18px; }
 }
 
 /* ---------- Экраны поверх поля ---------- */
@@ -70,7 +85,7 @@
   to { opacity: 1; transform: none; }
 }
 
-.game-screen.modal {
+.game-screen.cover {
   justify-content: center;
   background: rgba(5, 3, 9, 0.62);
   backdrop-filter: blur(8px);
@@ -88,6 +103,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  max-height: 100%;
   text-align: center;
   background: linear-gradient(160deg, rgba(40, 20, 36, 0.78), rgba(14, 8, 20, 0.85));
   border: 1px solid rgba(255, 90, 100, 0.35);
@@ -110,8 +126,9 @@
 
 /* ---------- Выбор персонажа ---------- */
 .game-screen.select {
-  justify-content: space-between;
+  justify-content: center;
   padding: 12px 14px 14px;
+  overflow: hidden;
   background: linear-gradient(180deg, rgba(5, 3, 9, 0.72) 0%, rgba(5, 3, 9, 0.55) 50%, rgba(5, 3, 9, 0.9) 100%);
 }
 .select-head { width: 100%; display: flex; justify-content: space-between; align-items: center; }
@@ -139,8 +156,8 @@
 }
 .game-sub { margin: 4px 0 0; color: #cfcfdb; font-size: 13px; text-align: center; }
 
-.select-stage { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
-.runner-preview { flex: 1; min-width: 0; max-width: 220px; height: auto; aspect-ratio: 220 / 170; cursor: pointer; animation: name-swap 0.4s var(--ease) both; }
+.select-stage { flex: 1 1 0; min-height: 70px; max-height: 330px; width: min(100%, 640px); display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.runner-preview { height: 100%; width: auto; min-width: 0; object-fit: contain; aspect-ratio: 220 / 170; cursor: pointer; animation: name-swap 0.4s var(--ease) both; }
 .select-name { text-align: center; display: flex; flex-direction: column; gap: 2px; animation: name-swap 0.4s var(--ease) both; margin-top: 2px; }
 .select-name strong { font-family: var(--font-display); font-size: clamp(18px, 4.5vw, 26px); }
 .select-name span { color: #ffb7bd; font-size: 13px; }
@@ -225,6 +242,19 @@
 .hud-bonus span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: rgba(10, 6, 16, 0.55); }
 .hud-bonus svg { color: #ff5a5f; }
 
+.hud-duck {
+  display: none; position: absolute; right: 12px; bottom: 10px; width: 62px; height: 62px; border-radius: 50%;
+  place-items: center; font-size: 22px; color: #fff; pointer-events: auto; touch-action: none; cursor: pointer;
+  background: rgba(10, 6, 16, 0.6); border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.hud-duck:active { background: rgba(255, 43, 58, 0.65); }
+@media (hover: none), (pointer: coarse) {
+  .hud-duck { display: grid; }
+}
+@media (max-width: 360px) {
+  .hud-bonus { gap: 2px; }
+}
+
 /* ---------- Отсчёт ---------- */
 .game-screen.countdown { justify-content: center; }
 .count-num {
@@ -255,7 +285,8 @@
 .over-sync a { color: #ff8a92; text-decoration: underline; }
 .over-sync[data-sync="rejected"], .over-sync[data-sync="error"] { color: #ffb347; }
 .over-row { display: flex; gap: 8px; }
-.over-row .btn { flex: 1; }
+.over-info, .over-actions { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.game-panel .over-row .btn { flex: 1 1 auto; width: auto; min-width: 0; padding-inline: 12px; }
 
 /* ---------- Рейтинг и скины ---------- */
 .board-tabs { display: flex; gap: 6px; justify-content: center; }
@@ -263,7 +294,7 @@
 .board-tabs button.active { background: var(--g-red); }
 .board-note { margin: 0; font-size: 12px; color: #cfcfdb; }
 .board-note a { color: #ff8a92; text-decoration: underline; }
-.board-wrap { max-height: min(46vh, 320px); overflow: auto; border-radius: 12px; background: rgba(0, 0, 0, 0.25); }
+.board-wrap { flex: 0 1 auto; min-height: 60px; max-height: 420px; scrollbar-width: thin; scrollbar-color: rgba(255, 90, 100, 0.6) transparent; overflow: auto; border-radius: 12px; background: rgba(0, 0, 0, 0.25); }
 .board { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
 .board th { position: sticky; top: 0; background: #1a0e1c; padding: 8px 6px; color: #ffb7bd; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
 .board td { padding: 7px 6px; border-top: 1px solid rgba(255, 255, 255, 0.07); }
@@ -278,23 +309,72 @@
 @media (max-width: 380px) {
   .select-nick { display: none; }
 }
-@media (max-height: 700px) and (max-width: 700px) {
-  .game-sub, .game-hint { display: none; }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .game-stage, .game-screen, .game-panel, .game-title, .play-btn, .pick-card.focus .pick-face,
   .count-num, .over-title, .over-record, .board tbody tr, .game-hud { animation: none !important; }
 }
 
-@media (max-height: 860px) {
-  .game-hint { display: none; }
-  .runner-preview { max-width: 180px; }
-  .game-title { font-size: clamp(24px, 7vw, 38px); }
-}
 
 /* Карточка со спрайтом: показываем фигуру целиком, без круглой рамки */
 .pick-face.sprite { width: auto; height: 62px; aspect-ratio: auto; border: 0; border-radius: 0; background: none; overflow: visible; display: flex; justify-content: center; }
 .pick-face.sprite img { width: auto; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
 .pick-card.focus .pick-face.sprite { border: 0; }
 .pick-card { padding-top: 12px; }
+
+/* ---------- Поле невысокое: убираем второстепенное, чтобы всё помещалось без прокрутки ---------- */
+@container stage (max-height: 720px) {
+  .game-hint { display: none; }
+  .game-title { font-size: clamp(24px, 7cqw, 38px); }
+}
+@container stage (max-height: 600px) {
+  .game-sub { display: none; }
+  .game-title { font-size: clamp(22px, 6.5cqw, 32px); margin-top: 6px; }
+  .select-name strong { font-size: 20px; }
+  .select-actions .btn { padding: 12px 18px; }
+  .game-panel { padding: 16px; gap: 8px; }
+  .over-info, .over-actions { gap: 7px; }
+  .over-score strong { font-size: 40px; }
+  .game-panel .btn { padding: 12px 16px; }
+}
+@container stage (max-height: 600px) and (min-width: 600px) {
+  .game-title { margin-top: -34px; } /* в одну строку с «На главную» */
+}
+@container stage (max-height: 480px) {
+  .select-nick { display: none; }
+  .pick-face.sprite { height: 46px; }
+  .pick-card { padding-top: 8px; }
+  .select-links { margin-top: 6px; }
+}
+/* Телефон боком: слева герой, справа выбор и кнопки */
+@container stage (max-height: 400px) and (min-width: 420px) {
+  .game-screen.select {
+    display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+    gap: 4px 14px; padding: 8px 12px;
+  }
+  .game-title { display: none; }
+  .select-head { grid-column: 1 / -1; grid-row: 1; }
+  .select-stage { grid-column: 1; grid-row: 2 / 5; height: 100%; min-height: 0; margin: 0; }
+  .select-name { grid-column: 1; grid-row: 5; margin: 0; }
+  .select-name strong { font-size: 16px; line-height: 1.2; }
+  .select-name span { font-size: 11px; line-height: 1.3; }
+  .select-cards { grid-column: 2; grid-row: 2 / 4; align-self: center; margin: 0; }
+  .select-actions { grid-column: 2; grid-row: 4; width: 100%; margin: 0; }
+  .select-links { grid-column: 2; grid-row: 5; margin: 0; justify-content: center; }
+  .select-links button { padding: 5px 14px; }
+  .arrow { width: 34px; height: 34px; flex: none; }
+
+  .game-screen.cover { padding: 8px; }
+  .game-panel { padding: 10px 14px; gap: 6px; }
+  .game-panel .btn { padding: 11px 12px; font-size: 13px; }
+  .over .game-panel { width: min(640px, 100%); display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; align-items: center; }
+  .over-title { grid-column: 1 / -1; margin: 0; }
+  .over-info { gap: 4px; }
+  .over-score strong { font-size: 32px; }
+  .over-grid div { padding: 4px 8px; }
+  .over-grid b { font-size: 16px; }
+  .over-record { font-size: 13px; }
+  .over-sync { margin: 0; font-size: 11px; line-height: 1.3; }
+  .board td, .board th { padding: 4px 6px; }
+  .board-note { font-size: 11px; line-height: 1.3; }
+}
