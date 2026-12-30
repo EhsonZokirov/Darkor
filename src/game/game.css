@@ -55,10 +55,16 @@
   .game-page { padding: 8px 10px 24px; }
   .game-stage {
     aspect-ratio: 9 / 15;
-    min-height: 0;
-    max-height: none;
+    min-height: 500px; /* меньше не поместится экран выбора героя */
+    max-height: calc(100svh - var(--nav-h) - 16px);
     border-radius: 18px;
   }
+}
+/* Во время забега поле всегда целиком на экране, даже на низком телефоне или боком */
+.game-stage[data-screen="play"], .game-stage[data-screen="countdown"] { min-height: 0; }
+/* шире 1.85:1 нельзя: иначе дорога уходит за нижний край */
+.game-stage[data-screen="play"], .game-stage[data-screen="countdown"] {
+  width: min(100%, 980px, (100svh - var(--nav-h) - 32px) * 1.85);
 }
 
 /* ---------- Экраны поверх поля ---------- */
@@ -319,3 +325,14 @@
 .pick-face.sprite img { width: auto; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6)); }
 .pick-card.focus .pick-face.sprite { border: 0; }
 .pick-card { padding-top: 12px; }
+
+/* Невысокое окно (ноутбук, телефон боком): выбор героя целиком помещается в поле */
+@media (max-height: 740px) and (min-width: 701px) {
+  .game-screen.select .game-sub { display: none; }
+  .game-title { font-size: 30px; margin-top: -30px; }
+  .runner-preview { max-width: 130px; }
+  .select-name { margin-top: 0; }
+  .select-name strong { font-size: 20px; }
+  .pick-face.sprite { height: 46px; }
+  .select-nick { margin-top: 6px; }
+}

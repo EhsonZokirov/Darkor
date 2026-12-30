@@ -189,6 +189,7 @@ function Game() {
   // Пока идёт игра, страница не должна прокручиваться жестами по игре
   useEffect(() => {
     if (screen !== "play" && screen !== "countdown") return;
+    window.scrollTo(0, 0); // поле и кнопка «вниз» должны быть видны целиком
     const prev = document.body.style.overscrollBehavior;
     document.body.style.overscrollBehavior = "none";
     return () => {
