@@ -826,3 +826,29 @@ export async function adminDeleteNotification(id) {
 export async function adminAudienceSize(audience) {
   return check(await supabase.rpc("notification_audience_size", { p_audience: audience })) ?? 0;
 }
+
+// ---------- Telegram-бот для админов ----------
+
+export async function telegramStatus() {
+  return check(await supabase.rpc("telegram_status"));
+}
+
+export async function telegramSave(token, chatIds) {
+  check(await supabase.rpc("telegram_save", { p_token: token, p_chat_ids: chatIds }));
+}
+
+export async function telegramDisconnect() {
+  check(await supabase.rpc("telegram_disconnect"));
+}
+
+// Отправляет пробное сообщение и ждёт ответа Telegram до 15 секунд.
+// Возвращает [{ ok, code }] по каждому получателю или null, если ответа так и нет.
+export async function telegramTest() {
+  const ids = check(await supabase.rpc("telegram_test"));
+  for (let i = 0; i < 15; i++) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const results = check(await supabase.rpc("telegram_result", { p_ids: ids }));
+    if (results.length === ids.length) return results;
+  }
+  return null;
+}

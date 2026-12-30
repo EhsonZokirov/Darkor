@@ -11,6 +11,7 @@ import ActorsAdmin from "../components/ActorsAdmin";
 import EventsAdmin from "../components/EventsAdmin";
 import SmmApplicationsAdmin from "../components/SmmApplicationsAdmin";
 import NotificationsAdmin from "../components/NotificationsAdmin";
+import TelegramAdmin from "../components/TelegramAdmin";
 import { BACKEND_ENABLED } from "../lib/supabase";
 import {
   adminDeleteBlogger,
@@ -129,7 +130,8 @@ function Admin() {
   const isAdmin = role === "admin";
 
   const [data, setData] = useState(EMPTY);
-  const [tab, setTab] = useState("bloggers");
+  // из Telegram приходят ссылки вида /admin?tab=ads
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get("tab") || "bloggers");
   const [filter, setFilter] = useState("pending");
   const [busyId, setBusyId] = useState(null);
   const [smmEditing, setSmmEditing] = useState(null); // null | "new" | id
@@ -248,6 +250,7 @@ function Admin() {
     { value: "smm", label: "SMM-специалисты", count: 0 },
     { value: "notify", label: "Рассылка", count: 0 },
     { value: "banners", label: "Баннеры", count: 0 },
+    { value: "telegram", label: "Telegram", count: 0 },
   ];
 
   return (
@@ -484,6 +487,7 @@ function Admin() {
       {data.loaded && tab === "events" && <EventsAdmin adminId={user.id} />}
 
       {tab === "notify" && <NotificationsAdmin compose={composeTo} onClearCompose={() => setComposeTo(null)} />}
+      {tab === "telegram" && <TelegramAdmin />}
       {data.loaded && tab === "banners" && <AdsManager adminId={user.id} />}
 
       {data.loaded && tab === "smm" && (
