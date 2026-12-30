@@ -168,8 +168,48 @@
   backdrop-filter: blur(5px) url(#glass-lens) saturate(170%);
 }
 
+/* Логотип, разделы и кнопки — на одной средней линии */
+.navbar-logo,
+.navbar-logo .logo {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-logo .logo-mark-santa {
+  margin: 0;
+  transform: translateY(-4px); /* колпак выступает вверх, по центру стоит сама буква D */
+}
+
 .nav-main {
   position: relative;
+  isolation: isolate;
+}
+
+@media (min-width: 1181px) {
+  .navbar-inner {
+    padding: 0 10px 0 22px;
+  }
+
+  /* разделы посередине между логотипом и кнопками */
+  .nav-links {
+    flex: 1;
+  }
+
+  .nav-main {
+    margin-inline: auto;
+  }
+
+  .nav-main a:not(.btn),
+  .nav-actions > *,
+  .nav-links a.nav-game:not(.btn),
+  .lang-menu-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding-block: 0 !important;
+    line-height: 1;
+  }
 }
 
 .nav-links a:not(.btn) {
@@ -191,6 +231,7 @@
 
 .nav-drop {
   position: absolute;
+  z-index: -1;
   top: 0;
   bottom: 0;
   left: 0;

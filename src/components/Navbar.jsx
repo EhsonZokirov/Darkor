@@ -174,7 +174,6 @@ function Navbar() {
 
         <nav className="nav-links" id="main-nav" aria-label={t("Основное меню")}>
           <div className="nav-main" ref={mainRef} onPointerOver={moveDrop} onPointerLeave={moveDrop}>
-            <span className="nav-drop" ref={dropRef} aria-hidden="true" />
             {LINKS.map((link) => (
               <NavLink
                 key={link.to}
@@ -214,6 +213,8 @@ function Navbar() {
                 {t("Кабинет")}
               </NavLink>
             )}
+
+            <span className="nav-drop" ref={dropRef} aria-hidden="true" />
           </div>
 
           <div className="nav-actions">
