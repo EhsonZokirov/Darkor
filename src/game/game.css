@@ -233,6 +233,19 @@
 .hud-bonus span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: rgba(10, 6, 16, 0.55); }
 .hud-bonus svg { color: #ff5a5f; }
 
+.hud-duck {
+  display: none; position: absolute; right: 12px; bottom: 10px; width: 62px; height: 62px; border-radius: 50%;
+  place-items: center; font-size: 22px; color: #fff; pointer-events: auto; touch-action: none; cursor: pointer;
+  background: rgba(10, 6, 16, 0.6); border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.hud-duck:active { background: rgba(255, 43, 58, 0.65); }
+@media (hover: none), (pointer: coarse) {
+  .hud-duck { display: grid; }
+}
+@media (max-width: 360px) {
+  .hud-bonus { gap: 2px; }
+}
+
 /* ---------- Отсчёт ---------- */
 .game-screen.countdown { justify-content: center; }
 .count-num {

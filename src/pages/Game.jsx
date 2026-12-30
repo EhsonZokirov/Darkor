@@ -310,6 +310,7 @@ function Game() {
             muted={muted}
             onPause={() => sessionRef.current?.pause()}
             onToggleSound={toggleSound}
+            onDuck={(on) => sessionRef.current?.duck(on)}
           />
         )}
 

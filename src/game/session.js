@@ -7,7 +7,7 @@ import { SPEED } from "./constants";
 export function createSession({ canvas, host, sound, reducedMotion, onHud, onOver, onPause, onResume }) {
   const renderer = createRenderer(canvas, { reducedMotion });
   let engine = createEngine({ width: renderer.resize(), seed: Date.now() });
-  const intro = { dist: 0, time: 0, speed: SPEED.start, player: { y: 0, grounded: true, spin: 0, landed: 0, airStart: 0 }, obstacles: [], pickups: [], over: false };
+  const intro = { dist: 0, time: 0, speed: SPEED.start, player: { y: 0, grounded: true, spin: 0, landed: 0, airStart: 0, duck: false }, obstacles: [], pickups: [], over: false };
 
   let mode = "intro"; // intro | play | over
   let paused = false;
@@ -39,7 +39,7 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
         if (e.type === "jump") sound.play("jump");
         else if (e.type === "double") sound.play("double");
         else if (e.type === "pickup") sound.play(e.kind === "diamond" ? "diamond" : "pickup");
-        else if (e.type === "crash") sound.play("crash");
+        else if (e.type === "duck" || e.type === "power" || e.type === "shieldBreak" || e.type === "crash") sound.play(e.type);
       }
       renderer.draw(engine.state, now, { events, playerX: engine.playerX() });
       onHud?.(engine.state);
@@ -67,7 +67,7 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
           intro.player.landed = intro.time;
         }
       }
-      renderer.draw(intro, now, { events: [], hidePlayer: hidden });
+      renderer.draw(intro, now, { events: [], hidePlayer: hidden, intro: true });
     } else if (mode === "over") {
       renderer.draw(engine.state, now, { events: engine.drainEvents(), playerX: engine.playerX() });
     }
@@ -94,10 +94,28 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
     }
   }
 
+  function duck(on) {
+    if (on && (paused || mode !== "play")) return;
+    engine.duck(on);
+  }
+
+  // Касание — прыжок. Если палец (или мышь) потянули вниз, персонаж сразу опускается и приседает.
+  let swipe = null; // { id, y, ducking }
   const onPointer = (e) => {
     e.preventDefault();
     sound.unlock();
     jump();
+    swipe = { id: e.pointerId, y: e.clientY, ducking: false };
+  };
+  const onPointerMove = (e) => {
+    if (!swipe || e.pointerId !== swipe.id || swipe.ducking || e.clientY - swipe.y < 28) return;
+    swipe.ducking = true;
+    duck(true);
+  };
+  const onPointerEnd = (e) => {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    if (swipe.ducking) duck(false);
+    swipe = null;
   };
   const onKey = (e) => {
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
@@ -106,6 +124,9 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
         sound.unlock();
         jump();
       }
+    } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+      if (mode === "play") e.preventDefault();
+      if (!e.repeat) duck(true);
     } else if ((e.code === "KeyP" || e.code === "Escape") && mode === "play" && !e.repeat) {
       if (paused) {
         api.resume();
@@ -113,12 +134,19 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
       } else api.pause();
     }
   };
+  const onKeyUp = (e) => {
+    if (e.code === "ArrowDown" || e.code === "KeyS") duck(false);
+  };
   const onHidden = () => {
     if (document.hidden && mode === "play" && !paused) api.pause();
   };
 
   canvas.addEventListener("pointerdown", onPointer);
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerEnd);
+  window.addEventListener("pointercancel", onPointerEnd);
   window.addEventListener("keydown", onKey);
+  window.addEventListener("keyup", onKeyUp);
   document.addEventListener("visibilitychange", onHidden);
 
   const api = {
@@ -159,6 +187,7 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
     pause() {
       if (mode !== "play" || paused) return;
       paused = true;
+      duck(false); // отпускание кнопки во время паузы мы бы не увидели
       onPause?.();
     },
     resume() {
@@ -168,6 +197,7 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
     },
     summary: () => engine.summary(),
     jump,
+    duck,
     destroy() {
       destroyed = true;
       clearTimeout(overTimer);
@@ -175,7 +205,11 @@ export function createSession({ canvas, host, sound, reducedMotion, onHud, onOve
       raf = 0;
       ro?.disconnect();
       canvas.removeEventListener("pointerdown", onPointer);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerEnd);
+      window.removeEventListener("pointercancel", onPointerEnd);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onKeyUp);
       document.removeEventListener("visibilitychange", onHidden);
     },
   };

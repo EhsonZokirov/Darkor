@@ -1,8 +1,8 @@
-import { FaPause, FaVolumeUp, FaVolumeMute, FaHeart, FaUserPlus, FaEye, FaGem } from "react-icons/fa";
+import { FaPause, FaVolumeUp, FaVolumeMute, FaHeart, FaUserPlus, FaEye, FaGem, FaArrowDown } from "react-icons/fa";
 import { useT } from "../../i18n/lang";
 
 // Верхняя панель и счётчики. Значения обновляет игровой цикл напрямую (без перерисовки React).
-function Hud({ best, muted, onPause, onToggleSound }) {
+function Hud({ best, muted, onPause, onToggleSound, onDuck }) {
   const t = useT();
   return (
     <div className="game-hud">
@@ -38,6 +38,23 @@ function Hud({ best, muted, onPause, onToggleSound }) {
         <span><FaEye /> <b data-hud="view">0</b></span>
         <span><FaGem /> <b data-hud="diamond">0</b></span>
       </div>
+
+      {/* Только для сенсорных экранов: на компьютере есть клавиша «вниз» */}
+      <button
+        type="button"
+        className="hud-duck"
+        aria-label={t("Пригнуться")}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          e.currentTarget.setPointerCapture?.(e.pointerId);
+          onDuck(true);
+        }}
+        onPointerUp={() => onDuck(false)}
+        onPointerCancel={() => onDuck(false)}
+        onContextMenu={(e) => e.preventDefault()}
+      >
+        <FaArrowDown />
+      </button>
     </div>
   );
 }

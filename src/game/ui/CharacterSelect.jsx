@@ -104,7 +104,7 @@ function CharacterSelect({ focus, chosen, faces, skin, bestByChar, name, muted, 
         <button type="button" onClick={onBoard}><FaTrophy /> {t("Рейтинг")}</button>
       </div>
 
-      <p className="game-hint">{t("Нажми или Пробел — прыжок, второе нажатие в воздухе — двойной прыжок")}</p>
+      <p className="game-hint">{t("Нажми или Пробел — прыжок, ещё раз в воздухе — двойной. Клавиша ↓ или свайп вниз — пригнуться")}</p>
     </div>
   );
 }
