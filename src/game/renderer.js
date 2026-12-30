@@ -34,7 +34,8 @@ export function createRenderer(canvas, { reducedMotion = false } = {}) {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // на больших экранах ограничиваем число пикселей, чтобы игра оставалась плавной
+    dpr = Math.min(2, window.devicePixelRatio || 1, Math.max(1, Math.sqrt(3.2e6 / (w * h))));
     W = Math.max(MIN_W, Math.min(900, Math.round((WORLD_H * w) / h)));
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
