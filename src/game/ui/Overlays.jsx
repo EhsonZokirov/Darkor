@@ -14,7 +14,7 @@ export function Countdown({ value }) {
 export function PauseMenu({ onResume, onChange }) {
   const t = useT();
   return (
-    <div className="game-screen modal" role="dialog" aria-label={t("Пауза")}>
+    <div className="game-screen cover" role="dialog" aria-label={t("Пауза")}>
       <div className="game-panel">
         <h2>{t("ПАУЗА")}</h2>
         <button type="button" className="btn btn-primary" onClick={onResume} autoFocus>{t("ПРОДОЛЖИТЬ")}</button>
@@ -32,7 +32,7 @@ export function GameOver({ result, best, newBest, sync, loggedIn, online, onAgai
   const counts = result.counts;
   const total = Object.values(counts).reduce((a, b) => a + b, 0);
   return (
-    <div className="game-screen modal over" role="dialog" aria-label="Game Over">
+    <div className="game-screen cover over" role="dialog" aria-label="Game Over">
       <div className="game-panel">
         <h2 className="over-title">GAME OVER</h2>
         <div className="over-score">
@@ -92,7 +92,7 @@ export function Leaderboard({ tab, onTab, local, remote, remoteState, online, us
   const { lang } = useLang();
   const rows = tab === "global" ? remote : local;
   return (
-    <div className="game-screen modal" role="dialog" aria-label={t("Рейтинг")}>
+    <div className="game-screen cover" role="dialog" aria-label={t("Рейтинг")}>
       <div className="game-panel wide">
         <h2><FaTrophy /> {t("РЕЙТИНГ")}</h2>
         <div className="board-tabs" role="tablist">

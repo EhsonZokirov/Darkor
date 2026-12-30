@@ -3,11 +3,19 @@
 ========================================================= */
 
 .game-page {
-  padding: calc(var(--nav-h) + 16px) var(--gutter) 40px;
-  min-height: 100svh;
+  padding: 16px var(--gutter) 40px; /* место под меню уже занимает само меню */
+  min-height: calc(100svh - var(--nav-h));
 }
 
 .game-stage {
+  /* цвета тёмной темы, чтобы кнопки читались и при светлой теме сайта */
+  --text: #f4f4f7;
+  --muted: #a9a9b8;
+  --surface-2: rgba(255, 255, 255, 0.1);
+  --border-2: rgba(255, 255, 255, 0.22);
+  --hover-bg-soft: rgba(255, 255, 255, 0.16);
+  --shine: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 -8px 16px -12px rgba(255, 255, 255, 0.18);
+  color-scheme: dark;
   --g-red: #ff2b3a;
   position: relative;
   width: min(100%, 980px);
@@ -44,7 +52,7 @@
 
 /* Телефон в вертикальной ориентации: высокое поле */
 @media (max-width: 700px), (orientation: portrait) and (max-width: 900px) {
-  .game-page { padding: calc(var(--nav-h) + 8px) 10px 24px; }
+  .game-page { padding: 8px 10px 24px; }
   .game-stage {
     aspect-ratio: 9 / 15;
     min-height: 0;
@@ -70,7 +78,7 @@
   to { opacity: 1; transform: none; }
 }
 
-.game-screen.modal {
+.game-screen.cover {
   justify-content: center;
   background: rgba(5, 3, 9, 0.62);
   backdrop-filter: blur(8px);
