@@ -5383,9 +5383,9 @@ a.dir-card:hover .dir-go { letter-spacing: 0.03em; }
 
 .face-link:hover .face-go { text-decoration: underline; }
 
-@media (max-width: 560px) {
-  .faces-row { --open: 6; }
-  .face:nth-child(n + 5) { display: none; }
+/* На телефоне блока нет (и вертикально, и боком); скрытые фото браузер не загружает */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .faces { display: none; }
 }
 
 /* Админка: шаги подключения Telegram */
