@@ -841,10 +841,26 @@ export async function telegramDisconnect() {
   check(await supabase.rpc("telegram_disconnect"));
 }
 
-// Отправляет пробное сообщение и ждёт ответа Telegram до 15 секунд.
+// Включает кнопки «Одобрить / Отклонить / Удалить»: Telegram будет присылать нажатия прямо в базу.
+// Публичный ключ в адресе не секрет, запросы Telegram база проверяет по отдельному секрету.
+export async function telegramEnableButtons() {
+  const url = `${import.meta.env.VITE_SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/rpc/telegram_webhook?apikey=${import.meta.env.VITE_SUPABASE_ANON_KEY}`;
+  const id = check(await supabase.rpc("telegram_buttons", { p_url: url }));
+  const results = await telegramWait([id]);
+  if (results?.[0].ok) return true;
+  // Telegram не подтвердил адрес: убираем кнопки, иначе они ничего не будут делать
+  check(await supabase.rpc("telegram_buttons", { p_url: null }));
+  return false;
+}
+
+// Отправляет пробное сообщение и ждёт ответа Telegram.
 // Возвращает [{ ok, code }] по каждому получателю или null, если ответа так и нет.
 export async function telegramTest() {
-  const ids = check(await supabase.rpc("telegram_test"));
+  return telegramWait(check(await supabase.rpc("telegram_test")));
+}
+
+// Ждёт ответа Telegram на запросы до 15 секунд.
+async function telegramWait(ids) {
   for (let i = 0; i < 15; i++) {
     await new Promise((resolve) => setTimeout(resolve, 1000));
     const results = check(await supabase.rpc("telegram_result", { p_ids: ids }));
