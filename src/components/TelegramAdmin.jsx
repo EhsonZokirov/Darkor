@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { FiSend } from "react-icons/fi";
-import { telegramDisconnect, telegramSave, telegramStatus, telegramTest } from "../lib/api";
+import { telegramDisconnect, telegramEnableButtons, telegramSave, telegramStatus, telegramTest } from "../lib/api";
 import { useT } from "../i18n/lang";
 
 // Ответ Telegram → понятная подсказка.
@@ -66,8 +66,17 @@ function TelegramAdmin() {
     run(async () => {
       await telegramSave(token, chats.split(/[\s,;]+/).filter(Boolean));
       setToken("");
-      setStatus(await telegramStatus());
-      return test();
+      const current = await telegramStatus();
+      // поле buttons есть только после повторного запуска telegram.sql
+      const buttonsReady = "buttons" in current;
+      const buttons = buttonsReady && (await telegramEnableButtons());
+      setStatus({ ...current, ...(buttonsReady && { buttons }) });
+
+      const result = await test();
+      if (result.type === "ok" && buttonsReady && !buttons) {
+        return { type: "error", text: t("Уведомления работают, но кнопки включить не удалось. Попробуйте ещё раз через минуту.") };
+      }
+      return result;
     });
   }
 
@@ -98,6 +107,16 @@ function TelegramAdmin() {
           ? t("Бот подключён. Заявки, сообщения и анкеты на проверку приходят в Telegram.")
           : t("Бот пришлёт в Telegram каждую заявку на рекламу, сообщение с сайта и анкету на проверку.")}
       </p>
+
+      {status.connected && (
+        <p className="admin-meta">
+          {status.buttons
+            ? t("Кнопки «Одобрить», «Отклонить» и «Удалить» включены. Ими могут пользоваться все получатели из списка ниже, а в группе — все её участники.")
+            : "buttons" in status
+              ? t("Чтобы одобрять и удалять прямо в Telegram, нажмите «Сохранить и проверить».")
+              : t("Чтобы одобрять и удалять прямо в Telegram, ещё раз выполните в Supabase файл supabase/telegram.sql и обновите эту страницу.")}
+        </p>
+      )}
 
       {!status.connected && (
         <ol className="telegram-steps">
