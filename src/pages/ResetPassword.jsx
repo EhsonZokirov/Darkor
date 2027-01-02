@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/auth";
+import PasswordField from "../components/PasswordField";
+import { checkPassword } from "../lib/passwordStrength";
+import { rejectText, strengthHint } from "../lib/passwordText";
 import { BACKEND_ENABLED } from "../lib/supabase";
 import { useT } from "../i18n/lang";
 
@@ -11,8 +14,13 @@ function ResetPassword() {
 
   const [form, setForm] = useState({ password: "", repeat: "" });
   const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("idle"); // idle | sending | done
+  const [status, setStatus] = useState("idle"); // idle | sending | entering | done
   const [serverError, setServerError] = useState("");
+
+  const password = useRef(null);
+  const repeat = useRef(null);
+  const strength = checkPassword(form.password, user?.email);
+  const busy = status === "sending" || status === "entering";
 
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -23,16 +31,29 @@ function ResetPassword() {
   async function handleSubmit(event) {
     event.preventDefault();
 
-    const found = {};
-    if (form.password.length < 6) found.password = t("Пароль — минимум 6 символов");
-    if (form.repeat !== form.password) found.repeat = t("Пароли не совпадают");
+    if (status !== "idle") return;
 
-    setErrors(found);
-    if (Object.keys(found).length > 0) return;
+    setErrors({});
+    if (!form.password) {
+      setErrors({ password: t("Введите пароль") });
+      return;
+    }
+    if (strength.level === "weak") {
+      await password.current?.reject();
+      setErrors({ password: rejectText(strength.reason, t) });
+      return;
+    }
+    if (form.repeat !== form.password) {
+      await repeat.current?.reject();
+      setErrors({ repeat: t("Пароли не совпадают") });
+      return;
+    }
 
     setStatus("sending");
     try {
       await updatePassword(form.password);
+      setStatus("entering");
+      await password.current?.succeed();
       setStatus("done");
     } catch (error) {
       setServerError(
@@ -82,42 +103,37 @@ function ResetPassword() {
     );
   } else {
     content = (
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate className={status === "entering" ? "is-entering" : undefined}>
         <span className="section-label">DARKOR</span>
         <h1>{t("Новый пароль")}</h1>
         <p className="auth-sub">{t("Придумайте новый пароль для аккаунта {email}.", { email: user.email })}</p>
 
-        <div className="form-group">
-          <label htmlFor="rp-password">{t("Новый пароль")}</label>
-          <input
-            id="rp-password"
-            type="password"
-            autoComplete="new-password"
-            value={form.password}
-            onChange={(event) => update("password", event.target.value)}
-            placeholder={t("Минимум 6 символов")}
-            aria-invalid={Boolean(errors.password)}
-          />
-          {errors.password && <span className="field-error">{errors.password}</span>}
-        </div>
+        <PasswordField
+          ref={password}
+          id="rp-password"
+          label={t("Новый пароль")}
+          autoComplete="new-password"
+          value={form.password}
+          onChange={(value) => update("password", value)}
+          strength={strength}
+          hint={strengthHint(strength, t)}
+          error={errors.password}
+        />
 
-        <div className="form-group">
-          <label htmlFor="rp-repeat">{t("Повторите пароль")}</label>
-          <input
-            id="rp-repeat"
-            type="password"
-            autoComplete="new-password"
-            value={form.repeat}
-            onChange={(event) => update("repeat", event.target.value)}
-            aria-invalid={Boolean(errors.repeat)}
-          />
-          {errors.repeat && <span className="field-error">{errors.repeat}</span>}
-        </div>
+        <PasswordField
+          ref={repeat}
+          id="rp-repeat"
+          label={t("Повторите пароль")}
+          autoComplete="new-password"
+          value={form.repeat}
+          onChange={(value) => update("repeat", value)}
+          error={errors.repeat}
+        />
 
         {serverError && <p className="form-error">{serverError}</p>}
 
-        <button type="submit" className="btn btn-primary btn-block" disabled={status === "sending"}>
-          {status === "sending" ? t("Сохраняем...") : t("Сохранить пароль")}
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+          {busy ? t("Сохраняем...") : t("Сохранить пароль")}
         </button>
       </form>
     );

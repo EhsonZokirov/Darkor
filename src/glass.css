@@ -383,6 +383,151 @@
   background: var(--solid);
 }
 
+/* ---------- Поле пароля с упругой линией ---------- */
+.password-box {
+  --line: var(--border-2);
+  position: relative;
+  color: var(--text);
+}
+
+.password-box.is-weak { --line: var(--danger); }
+.password-box.is-ok { --line: var(--warn); }
+.password-box.is-strong { --line: var(--ok); }
+
+.password-box > svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.password-shape {
+  fill: var(--bg-2);
+  stroke: var(--border-2);
+  transition: stroke 0.2s;
+}
+
+.password-box:focus-within .password-shape {
+  stroke: var(--accent);
+}
+
+.password-box:not(.is-empty):focus-within .password-shape {
+  stroke: var(--line);
+}
+
+.password-glow {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 8;
+  opacity: 0;
+  transition: opacity 0.2s, stroke 0.25s;
+}
+
+.password-box:focus-within .password-glow { opacity: 0.16; }
+.password-box:not(.is-empty) .password-glow { stroke: var(--line); }
+
+.password-line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.25s;
+}
+
+.password-box.is-empty .password-line { stroke: none; }
+.password-box.is-throwing .password-line { stroke: var(--danger); }
+
+.form-group .password-box input {
+  position: relative;
+  z-index: 2;
+  padding-right: 56px;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.password-box.is-throwing input {
+  -webkit-text-fill-color: transparent;
+  caret-color: transparent;
+}
+
+/* Chrome закрашивает автозаполненное поле, а фон здесь рисует svg */
+.password-box input:autofill {
+  -webkit-text-fill-color: var(--text);
+  transition: background-color 99999s;
+}
+
+.password-eye {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.password-eye:hover { color: var(--text); }
+
+.password-eye svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.password-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+
+.password-foot:empty { display: none; }
+
+.password-foot .auth-link {
+  margin: 0 0 0 auto;
+}
+
+.password-note {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  transition: color 0.2s, opacity 0.2s;
+}
+
+.password-note.is-weak { color: var(--danger); }
+.password-note.is-ok { color: var(--warn); }
+.password-note.is-strong { color: var(--ok); }
+.password-box.is-throwing + .password-foot .password-note { opacity: 0; }
+
+.password-fx {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  pointer-events: none;
+}
+
+.auth-card form.is-entering > * {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
 /* ---------- Окна ---------- */
 .modal-backdrop {
   background: rgba(5, 3, 8, 0.5);
